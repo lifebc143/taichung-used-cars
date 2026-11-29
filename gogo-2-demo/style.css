@@ -10,13 +10,13 @@
   --green: #15803d;
   --red: #b91c1c;
 }
-body { margin: 0; font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+body { margin: 0; font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.75; }
 /* 隱藏捲軸但保留橫向滑動（範本） */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 a { color: var(--orange); text-decoration: none; }
 a:hover { text-decoration: underline; }
-.container { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+.container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
 
 /* 示範資料通告 */
 .demo-notice { background: #fef3c7; color: #92400e; text-align: center; font-size: 13px; font-weight: 700; padding: 6px 12px; }
@@ -33,7 +33,7 @@ a:hover { text-decoration: underline; }
 .main-nav a:hover, .main-nav a.active { background: #fff7ed; color: var(--orange); text-decoration: none; }
 
 /* Banner */
-.banner { background: linear-gradient(120deg, #111827, #1f2937 55%, #7c2d12); color: #fff; border-radius: 16px; padding: 28px 24px; margin: 20px 0; }
+.banner { background: linear-gradient(120deg, #111827, #1f2937 55%, #7c2d12); color: #fff; border-radius: 16px; padding: 36px 32px; margin: 28px 0; }
 .banner h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.3; }
 .banner p { margin: 4px 0; color: #d1d5db; font-size: 14px; }
 .banner .btn { margin-top: 12px; }
@@ -45,13 +45,13 @@ a:hover { text-decoration: underline; }
 .guild-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 
 /* 區塊 */
-.section { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin: 20px 0; overflow-x: auto; }
+.section { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 28px; margin: 28px 0; overflow-x: auto; }
 .section h2 { margin: 0 0 4px; font-size: 19px; }
 .section .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
 
 /* 車商 pills */
 .dealer-pills { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
-.dealer-pill { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: #fff; color: var(--ink); text-align: left; }
+.dealer-pill { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; background: #fff; color: var(--ink); text-align: left; }
 .dealer-pill:hover { border-color: var(--orange); text-decoration: none; }
 .dealer-pill.active { border-color: var(--orange); background: #fff7ed; }
 .dealer-pill .dp-name { font-weight: 800; font-size: 15px; }
@@ -71,7 +71,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--orange); bo
 label.pill { cursor: pointer; }
 .pill:has(input[type="checkbox"]:checked) { background: var(--orange); border-color: var(--orange); color: #fff; }
 .pill:has(input[type="checkbox"]:checked) .pill-initial { border-color: #fff; background: rgba(255,255,255,.25); color: #fff; }
-.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
 .filter-grid label { font-size: 13px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
 
 /* 品牌 pills 圓形首字母（範本品牌網格） */
@@ -90,10 +90,10 @@ label.pill { cursor: pointer; }
 .btn-danger { background: var(--red); color: #fff; }
 
 /* 車卡 */
-.car-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.car-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
 .car-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
 .car-card.is-sold { opacity: .85; }
-.car-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.car-body { padding: 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .car-badges { display: flex; gap: 6px; flex-wrap: wrap; }
 .badge { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
 .badge-sale { background: #dcfce7; color: var(--green); }
@@ -117,13 +117,20 @@ label.pill { cursor: pointer; }
 .photo-note { font-size: 11px; opacity: .75; }
 
 /* 車輛詳情 */
-.detail-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 20px; }
+.detail-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; }
 .spec-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .spec-table th, .spec-table td { padding: 8px 10px; border-bottom: 1px solid #f3f4f6; text-align: left; }
 .spec-table th { width: 110px; color: var(--muted); font-weight: 700; }
 .condition-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 14px; font-size: 14px; }
 .contact-box { background: #f9fafb; border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .sold-note { background: #fee2e2; border: 1px solid #fecaca; color: var(--red); border-radius: 10px; padding: 12px; font-weight: 700; }
+
+/* 導覽下拉（服務項目 ▾ → 服務項目／車輛鑑定） */
+.nav-drop { position: relative; }
+.nav-drop-panel { display: none; position: absolute; top: 100%; left: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.14); padding: 6px; min-width: 170px; z-index: 60; }
+.nav-drop:hover .nav-drop-panel, .nav-drop:focus-within .nav-drop-panel { display: block; }
+.nav-drop-panel a { display: block; padding: 10px 14px; border-radius: 8px; color: var(--ink); font-weight: 700; font-size: 14px; }
+.nav-drop-panel a:hover { background: #fff7ed; color: var(--orange); text-decoration: none; }
 
 /* 表單 */
 .form-card { max-width: 640px; margin: 0 auto; }
@@ -135,14 +142,14 @@ label.pill { cursor: pointer; }
 .field-err { color: var(--red); font-size: 13px; }
 
 /* 流程步驟 */
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; counter-reset: step; }
-.step { border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; counter-reset: step; }
+.step { border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
 .step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--orange); color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
 .step h3 { margin: 0 0 4px; font-size: 15px; }
 .step p { margin: 0; font-size: 13px; color: var(--muted); }
 
 /* 文章 */
-.article { border-bottom: 1px solid #f3f4f6; padding: 14px 0; }
+.article { border-bottom: 1px solid #f3f4f6; padding: 22px 0; }
 .article:last-child { border-bottom: none; }
 .article h3 { margin: 0 0 4px; font-size: 16px; }
 .article .meta { font-size: 12px; color: var(--muted); }
@@ -171,9 +178,9 @@ table.data tr.row-new td { background: #fff7ed; }
 .stat-card .num { font-size: 26px; font-weight: 900; color: var(--orange); }
 .stat-card .lbl { font-size: 13px; color: var(--muted); }
 
-.site-footer { border-top: 1px solid #1f2937; background: #111827; margin-top: 32px; padding: 40px 0; font-size: 13px; color: #d1d5db; }
+.site-footer { border-top: 1px solid #1f2937; background: #111827; margin-top: 48px; padding: 56px 0; font-size: 13px; color: #d1d5db; }
 .site-footer p { margin: 4px 0; }
-.footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
 .footer-brand { font-size: 18px; font-weight: 900; color: #fff; margin-bottom: 8px; }
 .footer-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 8px; }
 .footer-links a { color: #9ca3af; margin-right: 16px; text-decoration: none; }
