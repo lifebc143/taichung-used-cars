@@ -10,7 +10,10 @@
   --green: #15803d;
   --red: #b91c1c;
 }
-body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+body { margin: 0; font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+/* 隱藏捲軸但保留橫向滑動（範本） */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 a { color: var(--orange); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .container { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
@@ -42,7 +45,7 @@ a:hover { text-decoration: underline; }
 .guild-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 
 /* 區塊 */
-.section { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin: 20px 0; }
+.section { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin: 20px 0; overflow-x: auto; }
 .section h2 { margin: 0 0 4px; font-size: 19px; }
 .section .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
 
@@ -65,8 +68,15 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--orange); bo
 .pill { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; color: var(--ink); background: #fff; }
 .pill:hover { border-color: var(--orange); text-decoration: none; }
 .pill.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+label.pill { cursor: pointer; }
+.pill:has(input[type="checkbox"]:checked) { background: var(--orange); border-color: var(--orange); color: #fff; }
+.pill:has(input[type="checkbox"]:checked) .pill-initial { border-color: #fff; background: rgba(255,255,255,.25); color: #fff; }
 .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .filter-grid label { font-size: 13px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+
+/* 品牌 pills 圓形首字母（範本品牌網格） */
+.pill-initial { display: inline-flex; width: 20px; height: 20px; border-radius: 999px; border: 1px solid #d1d5db; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; margin-right: 4px; vertical-align: -5px; }
+.pill.active .pill-initial { border-color: #fff; background: rgba(255,255,255,.25); color: #fff; }
 
 /* 按鈕 */
 .btn { display: inline-block; padding: 10px 18px; border-radius: 10px; font-weight: 800; font-size: 14px; border: 1px solid transparent; cursor: pointer; text-align: center; }
@@ -139,7 +149,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--orange); bo
 .article p { margin: 6px 0 0; font-size: 14px; }
 
 /* 分頁 */
-.pagination { display: flex; gap: 6px; justify-content: center; margin: 20px 0; }
+.pagination { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 20px 0; }
 .page-link { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; color: var(--ink); font-weight: 700; background: #fff; }
 .page-link.active { background: var(--orange); border-color: var(--orange); color: #fff; }
 
@@ -152,13 +162,23 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--orange); bo
 table.data { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
 table.data th, table.data td { padding: 8px 10px; border-bottom: 1px solid #f3f4f6; text-align: left; vertical-align: top; }
 table.data th { background: #f9fafb; font-weight: 800; }
+/* 未處理客服詢問列：醒目底色（客服一眼看到待辦） */
+table.data tr.row-new td { background: #fff7ed; }
+/* 後台導覽未處理筆數徽章 */
+.admin-nav .nav-badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #e85d04; color: #fff; font-size: 11px; font-weight: 800; text-align: center; margin-left: 4px; line-height: 18px; }
 .stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0; }
 .stat-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; }
 .stat-card .num { font-size: 26px; font-weight: 900; color: var(--orange); }
 .stat-card .lbl { font-size: 13px; color: var(--muted); }
 
-.site-footer { border-top: 1px solid var(--line); background: #fff; margin-top: 32px; padding: 20px 0; font-size: 13px; color: var(--muted); }
+.site-footer { border-top: 1px solid #1f2937; background: #111827; margin-top: 32px; padding: 40px 0; font-size: 13px; color: #d1d5db; }
 .site-footer p { margin: 4px 0; }
+.footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.footer-brand { font-size: 18px; font-weight: 900; color: #fff; margin-bottom: 8px; }
+.footer-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.footer-links a { color: #9ca3af; margin-right: 16px; text-decoration: none; }
+.footer-links a:hover { color: #fff; }
+@media (max-width: 720px) { .footer-grid { grid-template-columns: 1fr; } }
 
 @media (max-width: 720px) {
   .detail-grid { grid-template-columns: 1fr; }
