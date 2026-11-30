@@ -48,6 +48,22 @@
   gtag('js', new Date());
   gtag('config', 'G-BDRSNX76CZ');
 </script>
+<script>
+  // LINE 按鈕點擊追蹤：點了就送一個 line_click 事件到 GA4，car 參數是車名（一般按鈕是按鈕文字）。
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a.line-ask') : null;
+    if(!a) return;
+    var label = (a.textContent || '').trim();
+    try{
+      var msg = decodeURIComponent((a.href.split('text/?')[1] || '').split('&')[0]);
+      var m = msg.match(/問這台(.+?)，賣價/);
+      if(m) label = m[1].trim();
+    }catch(_){}
+    if(typeof gtag === 'function'){
+      gtag('event', 'line_click', { 'car': label });
+    }
+  });
+</script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif; background: #f7f3ea; color: #222; line-height: 1.7; }
