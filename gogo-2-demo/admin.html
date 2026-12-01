@@ -46,6 +46,7 @@
       <a href="#" data-admin-sec="videos" onclick="showAdminSection('videos');return false;">影音管理</a>
       <a href="#" data-admin-sec="join" onclick="showAdminSection('join');return false;">加入申請 <span class="nav-badge">1</span></a>
       <a href="#" data-admin-sec="activity" onclick="showAdminSection('activity');return false;">操作紀錄</a>
+      <a href="#" data-admin-sec="backup" onclick="showAdminSection('backup');return false;">備份管理</a>
     </nav>
 
     <div>
@@ -193,6 +194,43 @@
         </table>
         </div>
       </section>
+
+      <!-- 備份管理 -->
+      <section class="admin-section section hidden" id="sec-backup">
+        <h3 class="text-lg font-black text-gray-900">備份管理</h3>
+        <p class="text-sm text-gray-500 mt-1">一鍵下載完整備份，或設定定時備份到 Google 雲端與本地儲存。以下皆為示範資料，只改畫面（靜態模擬），不會寫入資料庫。</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+          <div class="bg-gray-50 rounded-xl p-3"><div class="text-xs text-gray-500">上次備份</div><div id="demo-backup-last" class="font-bold text-sm mt-1">2026-11-29 03:00（示範）</div></div>
+          <div class="bg-gray-50 rounded-xl p-3"><div class="text-xs text-gray-500">下次備份</div><div id="demo-backup-next" class="font-bold text-sm mt-1">2026-12-02 03:00（示範）</div></div>
+          <div class="bg-gray-50 rounded-xl p-3"><div class="text-xs text-gray-500">備份目的地</div><div id="demo-backup-dests" class="font-bold text-sm mt-1">本地儲存＋Google 雲端</div></div>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button type="button" class="btn btn-primary" onclick="demoBackupDownload()">下載完整備份 .sql</button>
+          <button type="button" class="btn" onclick="demoBackupRunNow()">立即備份</button>
+        </div>
+        <p class="text-xs text-gray-400 mt-2">建議使用一般瀏覽器下載備份，LINE 內建瀏覽器可能無法下載檔案。還原方式：mysql -u 帳號 -p 資料庫 &lt; gogo-backup-YYYYMMDD-HHMMSS.sql</p>
+        <h4 class="text-base font-black text-gray-900 mt-6 mb-3">定時備份設定</h4>
+        <form id="demoBackupForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div><label class="block font-bold text-sm mb-1" for="demo-backup-enabled">定時備份</label><select id="demo-backup-enabled" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm bg-white"><option value="1" selected>開啟</option><option value="0">關閉</option></select></div>
+          <div><label class="block font-bold text-sm mb-1" for="demo-backup-freq">頻率</label><select id="demo-backup-freq" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm bg-white"><option value="daily" selected>每天</option><option value="weekly">每週</option></select></div>
+          <div><label class="block font-bold text-sm mb-1" for="demo-backup-time">備份時間</label><input id="demo-backup-time" type="time" value="03:00" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm bg-white"></div>
+          <div id="demo-backup-weekday-wrap" class="hidden"><label class="block font-bold text-sm mb-1" for="demo-backup-weekday">星期（每週時）</label><select id="demo-backup-weekday" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm bg-white"><option value="0">週日</option><option value="1">週一</option><option value="2">週二</option><option value="3">週三</option><option value="4">週四</option><option value="5">週五</option><option value="6">週六</option></select></div>
+          <div><label class="block font-bold text-sm mb-1" for="demo-backup-retain">本地保留天數</label><input id="demo-backup-retain" type="number" min="1" max="365" value="30" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm"></div>
+          <div><label class="block font-bold text-sm mb-1" for="demo-backup-folder">Google 雲端資料夾 ID</label><input id="demo-backup-folder" type="text" placeholder="貼上 Drive 資料夾 ID" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm"></div>
+          <div class="sm:col-span-3 flex items-center gap-4 text-sm font-bold text-gray-700"><label class="flex items-center gap-1.5"><input id="demo-backup-local" type="checkbox" checked> 本地儲存</label><label class="flex items-center gap-1.5"><input id="demo-backup-google" type="checkbox" checked> Google 雲端</label></div>
+          <div class="sm:col-span-3"><button type="submit" class="btn btn-primary">儲存備份設定（靜態模擬）</button></div>
+        </form>
+        <h4 class="text-base font-black text-gray-900 mt-6 mb-3">最近備份紀錄（示範）</h4>
+        <div class="overflow-x-auto">
+        <table class="data">
+          <tr><th>時間</th><th>狀態</th><th>檔案</th><th>目的地</th></tr>
+          <tbody id="demo-backup-runs-body">
+          <tr><td>2026-11-29 03:00</td><td>成功</td><td>gogo-backup-20261129-030000.sql</td><td>本地儲存＋Google 雲端</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="text-xs text-gray-400 mt-2">主機排程：每小時執行一次 tools/backup-run.php，實際備份時間以後台設定為準，改設定不用再動主機排程。</p>
+      </section>
     </div>
   </div>
 </div>
@@ -315,6 +353,70 @@ document.getElementById("demoProductForm").addEventListener("submit", function(e
   window._demoProdPhotoDataUrl=null;
   var preview=document.getElementById("demo-prod-photo-preview");
   preview.classList.add("hidden");preview.removeAttribute("src");
+});
+function demoBackupFileName(){
+  var d=new Date();function p(n){return (n<10?"0":"")+n;}
+  return "gogo-backup-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+".sql";
+}
+function demoBackupDownload(){
+  var fileName=demoBackupFileName();
+  var sql="-- GOGO換車站 資料庫備份（靜態模擬示範檔）\n-- 匯出時間："+adminNow()+"\n-- 資料庫：gogo2_demo\n\nSET FOREIGN_KEY_CHECKS=0;\n\n-- 資料表 dealers（示範：3 車商）\n-- 資料表 cars（示範：9 台車）\n-- 資料表 products（示範：4 件精品）\n-- 資料表 videos（示範）\n\nSET FOREIGN_KEY_CHECKS=1;\n";
+  var blob=new Blob([sql],{type:"application/sql"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=fileName;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+  showAdminToast("已下載完整備份 .sql（靜態模擬示範檔）");
+  logAdminActivity("下載完整備份 .sql（"+fileName+"）");
+}
+function demoBackupNextRun(){
+  var freq=document.getElementById("demo-backup-freq").value;
+  var time=document.getElementById("demo-backup-time").value||"03:00";
+  var now=new Date();var parts=time.split(":");var h=parseInt(parts[0],10);if(isNaN(h))h=3;var m=parseInt(parts[1],10);if(isNaN(m))m=0;
+  var next=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0);
+  if(freq==="weekly"){
+    var wd=parseInt(document.getElementById("demo-backup-weekday").value,10)||0;
+    var diff=(wd-now.getDay()+7)%7;
+    if(diff===0&&next<=now){diff=7;}
+    next.setDate(next.getDate()+diff);
+  }else if(next<=now){
+    next.setDate(next.getDate()+1);
+  }
+  function p(n){return (n<10?"0":"")+n;}
+  return next.getFullYear()+"-"+p(next.getMonth()+1)+"-"+p(next.getDate())+" "+p(next.getHours())+":"+p(next.getMinutes());
+}
+function demoBackupDests(){
+  var dests=[];
+  if(document.getElementById("demo-backup-local").checked)dests.push("本地儲存");
+  if(document.getElementById("demo-backup-google").checked)dests.push("Google 雲端");
+  return dests;
+}
+function demoBackupRunNow(){
+  var now=adminNow();
+  var dests=demoBackupDests();
+  document.getElementById("demo-backup-last").textContent=now+"（示範）";
+  document.getElementById("demo-backup-next").textContent=demoBackupNextRun()+"（示範）";
+  var body=document.getElementById("demo-backup-runs-body");
+  var tr=document.createElement("tr");
+  tr.innerHTML="<td>"+now+"</td><td>成功</td><td>"+demoBackupFileName()+"</td><td>"+(dests.length?dests.join("＋"):"未選目的地")+"</td>";
+  body.insertBefore(tr,body.firstChild);
+  showAdminToast("已執行備份（靜態模擬，未寫入資料庫）");
+  logAdminActivity("執行備份（"+(dests.length?dests.join("＋"):"未選目的地")+"）");
+}
+document.getElementById("demo-backup-freq").addEventListener("change",function(){
+  document.getElementById("demo-backup-weekday-wrap").classList.toggle("hidden",this.value!=="weekly");
+});
+document.getElementById("demoBackupForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var retain=parseInt(document.getElementById("demo-backup-retain").value,10);
+  if(isNaN(retain)||retain<1||retain>365){showAdminToast("本地保留天數請填 1 到 365");return;}
+  var dests=demoBackupDests();
+  if(!dests.length){showAdminToast("請至少勾選一個備份目的地");return;}
+  document.getElementById("demo-backup-dests").textContent=dests.join("＋");
+  document.getElementById("demo-backup-next").textContent=demoBackupNextRun()+"（示範）";
+  showAdminToast("已儲存備份設定（靜態模擬，未寫入資料庫）");
+  logAdminActivity("儲存備份設定（"+dests.join("＋")+"，"+(document.getElementById("demo-backup-freq").value==="weekly"?"每週":"每天")+" "+document.getElementById("demo-backup-time").value+"）");
 });
 function parseDemoYoutubeId(input){
   input=(input||"").trim();
