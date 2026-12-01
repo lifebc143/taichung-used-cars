@@ -94,16 +94,17 @@
           <div><label class="block font-bold text-sm mb-1" for="demo-prod-name">精品名稱 *</label><input id="demo-prod-name" type="text" required class="w-full p-2.5 rounded-xl border border-gray-300 text-sm" placeholder="例如：【示範】行車記錄器"></div>
           <div><label class="block font-bold text-sm mb-1" for="demo-prod-price">售價（元）*</label><input id="demo-prod-price" type="number" required min="0" value="0" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm"></div>
           <div><label class="block font-bold text-sm mb-1" for="demo-prod-desc">說明</label><input id="demo-prod-desc" type="text" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm" placeholder="選填"></div>
+          <div><label class="block font-bold text-sm mb-1" for="demo-prod-photo">照片</label><input id="demo-prod-photo" type="file" accept="image/*" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm bg-white"><img id="demo-prod-photo-preview" class="hidden mt-2 w-16 h-16 object-cover rounded-lg border border-gray-200" alt="照片預覽"></div>
           <div class="sm:col-span-3"><button type="submit" class="px-4 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-bold">新增精品（靜態模擬）</button> <span class="text-xs text-gray-500">編輯時先按表格的「編輯」，改好再按儲存。</span></div>
         </form>
         <div class="overflow-x-auto mt-4">
         <table class="data">
-          <tr><th>精品</th><th>售價</th><th>狀態</th><th>操作</th></tr>
+          <tr><th>照片</th><th>精品</th><th>售價</th><th>狀態</th><th>操作</th></tr>
           <tbody id="demo-products-body">
-          <tr data-demo-prod><td>【示範】行車記錄器 前後雙鏡頭</td><td>NT$ 3,980</td><td>上架中</td><td><button type="button" class="btn btn-sm" onclick="editDemoProduct(this)">編輯</button> <button type="button" class="btn btn-sm" onclick="deleteDemoRow(this, '精品')">刪除</button></td></tr>
-          <tr data-demo-prod><td>【示範】汽車座椅套 黑色皮革</td><td>NT$ 2,580</td><td>上架中</td><td><button type="button" class="btn btn-sm" onclick="editDemoProduct(this)">編輯</button> <button type="button" class="btn btn-sm" onclick="deleteDemoRow(this, '精品')">刪除</button></td></tr>
-          <tr data-demo-prod><td>【示範】車用手機支架 磁吸式</td><td>NT$ 690</td><td>上架中</td><td><button type="button" class="btn btn-sm" onclick="editDemoProduct(this)">編輯</button> <button type="button" class="btn btn-sm" onclick="deleteDemoRow(this, '精品')">刪除</button></td></tr>
-          <tr data-demo-prod><td>【示範】LED 車內氣氛燈條</td><td>NT$ 1,280</td><td>上架中</td><td><button type="button" class="btn btn-sm" onclick="editDemoProduct(this)">編輯</button> <button type="button" class="btn btn-sm" onclick="deleteDemoRow(this, '精品')">刪除</button></td></tr>
+          <tr data-demo-prod><td><span class="text-gray-400 text-xs">無照片</span></td><td>【示範】行車記錄器 前後雙鏡頭</td><td>NT$ 3,980</td><td>上架中</td><td><button type="button" class="btn btn-sm" onclick="editDemoProduct(this)">編輯</button> <button type="button" class="btn btn-sm" onclick="deleteDemoRow(this, '精品')">刪除</button></td></tr>
+          <tr data-demo-prod><td><span class="text-gray-400 text-xs">無照片</span></td><td>【示範】汽車座椅套 黑色皮革</td><td>NT$ 2,580</td><td>上架中</td><td><button type="button" class="btn btn-sm" onclick="editDemoProduct(this)">編輯</button> <button type="button" class="btn btn-sm" onclick="deleteDemoRow(this, '精品')">刪除</button></td></tr>
+          <tr data-demo-prod><td><span class="text-gray-400 text-xs">無照片</span></td><td>【示範】車用手機支架 磁吸式</td><td>NT$ 690</td><td>上架中</td><td><button type="button" class="btn btn-sm" onclick="editDemoProduct(this)">編輯</button> <button type="button" class="btn btn-sm" onclick="deleteDemoRow(this, '精品')">刪除</button></td></tr>
+          <tr data-demo-prod><td><span class="text-gray-400 text-xs">無照片</span></td><td>【示範】LED 車內氣氛燈條</td><td>NT$ 1,280</td><td>上架中</td><td><button type="button" class="btn btn-sm" onclick="editDemoProduct(this)">編輯</button> <button type="button" class="btn btn-sm" onclick="deleteDemoRow(this, '精品')">刪除</button></td></tr>
           </tbody>
         </table>
         </div>
@@ -256,7 +257,8 @@ function joinDecide(btn, verdict){
 
 function deleteDemoRow(btn, label){
   var row=btn.closest("tr");
-  var name=row.querySelector("td").textContent.trim();
+  var cells=row.querySelectorAll("td");
+  var name=(row.hasAttribute("data-demo-prod")?cells[1]:cells[0]).textContent.trim();
   row.remove();
   showAdminToast("已刪除"+label+"「"+name+"」（靜態模擬，未寫入資料庫）");
   logAdminActivity("刪除"+label+"「"+name+"」");
@@ -264,12 +266,26 @@ function deleteDemoRow(btn, label){
 function editDemoProduct(btn){
   var row=btn.closest("tr");
   var cells=row.querySelectorAll("td");
-  document.getElementById("demo-prod-name").value=cells[0].textContent.trim();
-  document.getElementById("demo-prod-price").value=parseInt(cells[1].textContent.replace(/[^0-9]/g,""),10)||0;
+  document.getElementById("demo-prod-name").value=cells[1].textContent.trim();
+  document.getElementById("demo-prod-price").value=parseInt(cells[2].textContent.replace(/[^0-9]/g,""),10)||0;
+  var photoImg=cells[0].querySelector("img");
+  var preview=document.getElementById("demo-prod-photo-preview");
+  if(photoImg){preview.src=photoImg.src;preview.classList.remove("hidden");window._demoProdPhotoDataUrl=photoImg.src;}
+  else{preview.classList.add("hidden");preview.removeAttribute("src");window._demoProdPhotoDataUrl=null;}
+  document.getElementById("demo-prod-photo").value="";
   document.getElementById("demo-prod-name").focus();
-  showAdminToast("已把「"+cells[0].textContent.trim()+"」帶入表單，改好按「新增精品」即儲存（靜態模擬）");
+  showAdminToast("已把「"+cells[1].textContent.trim()+"」帶入表單，改好按「新增精品」即儲存（靜態模擬）");
   window._demoProdEditRow=row;
 }
+document.getElementById("demo-prod-photo").addEventListener("change",function(){
+  var file=this.files&&this.files[0];
+  var preview=document.getElementById("demo-prod-photo-preview");
+  if(!file){preview.classList.add("hidden");preview.removeAttribute("src");window._demoProdPhotoDataUrl=null;return;}
+  if(file.type.indexOf("image/")!==0){showAdminToast("請選擇圖片檔案");this.value="";return;}
+  var reader=new FileReader();
+  reader.onload=function(ev){window._demoProdPhotoDataUrl=ev.target.result;preview.src=ev.target.result;preview.classList.remove("hidden");};
+  reader.readAsDataURL(file);
+});
 document.getElementById("demoProductForm").addEventListener("submit", function(e){
   e.preventDefault();
   var name=document.getElementById("demo-prod-name").value.trim();
@@ -279,21 +295,26 @@ document.getElementById("demoProductForm").addEventListener("submit", function(e
   var body=document.getElementById("demo-products-body");
   if(window._demoProdEditRow){
     var cells=window._demoProdEditRow.querySelectorAll("td");
-    cells[0].textContent=name;cells[1].textContent="NT$ "+price.toLocaleString("en-US");
+    cells[1].textContent=name;cells[2].textContent="NT$ "+price.toLocaleString("en-US");
+    if(window._demoProdPhotoDataUrl){cells[0].innerHTML="<img src=\""+window._demoProdPhotoDataUrl+"\" alt=\"\" class=\"w-12 h-12 object-cover rounded-lg\">";}
     showAdminToast("已更新精品「"+name+"」（靜態模擬，未寫入資料庫）");
     logAdminActivity("修改精品「"+name+"」（NT$ "+price.toLocaleString("en-US")+"）");
     window._demoProdEditRow=null;
   } else {
     var tr=document.createElement("tr");
     tr.setAttribute("data-demo-prod","");
-    tr.innerHTML="<td></td><td>NT$ "+price.toLocaleString("en-US")+"</td><td>上架中</td><td><button type=\"button\" class=\"btn btn-sm\" onclick=\"editDemoProduct(this)\">編輯</button> <button type=\"button\" class=\"btn btn-sm\" onclick=\"deleteDemoRow(this, '精品')\">刪除</button></td>";
-    tr.querySelector("td").textContent=name;
+    var photoCell=window._demoProdPhotoDataUrl?"<td><img src=\""+window._demoProdPhotoDataUrl+"\" alt=\"\" class=\"w-12 h-12 object-cover rounded-lg\"></td>":"<td><span class=\"text-gray-400 text-xs\">無照片</span></td>";
+    tr.innerHTML=photoCell+"<td></td><td>NT$ "+price.toLocaleString("en-US")+"</td><td>上架中</td><td><button type=\"button\" class=\"btn btn-sm\" onclick=\"editDemoProduct(this)\">編輯</button> <button type=\"button\" class=\"btn btn-sm\" onclick=\"deleteDemoRow(this, '精品')\">刪除</button></td>";
+    tr.querySelectorAll("td")[1].textContent=name;
     body.appendChild(tr);
     showAdminToast("已新增精品「"+name+"」（靜態模擬，未寫入資料庫）");
     logAdminActivity("新增精品「"+name+"」（NT$ "+price.toLocaleString("en-US")+"）");
   }
   e.target.reset();
   document.getElementById("demo-prod-price").value=0;
+  window._demoProdPhotoDataUrl=null;
+  var preview=document.getElementById("demo-prod-photo-preview");
+  preview.classList.add("hidden");preview.removeAttribute("src");
 });
 function parseDemoYoutubeId(input){
   input=(input||"").trim();
