@@ -276,7 +276,13 @@
         padding: 10px 26px;
         border: 2px solid var(--lime);
         transition: background .15s ease, color .15s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
       }
+      .line-basic-id { color: #cdd7f5; font-weight: 700; font-size: 1.05rem; margin-top: 2px; }
+      .line-basic-id .bid { color: #fff; font-weight: 900; }
       .btn-primary { background: var(--lime); color: var(--navy); }
       .btn-primary:hover { background: #c6e465; }
       .btn-ghost { background: transparent; color: var(--lime); }
@@ -483,13 +489,15 @@
     <footer class="contact">
       <div class="contact-inner">
         <div class="c1">有網站需求，歡迎直接聊聊</div>
-        <div class="line-id">LINE：<span class="id">lifeab</span></div>
+        <div class="line-id">官方 LINE：<span class="id">@ammolitelife</span></div>
+        <div class="line-basic-id">基本 ID：<span class="bid">@708blici</span></div>
         <div class="c3">私訊提供：用途、功能需求、既有網址、預計時程</div>
         <div class="contact-actions">
-          <button type="button" class="btn btn-primary" id="copyLine">複製 LINE ID：lifeab</button>
+          <a class="btn btn-primary" href="https://line.me/ti/p/@708blici" target="_blank" rel="noopener">加入官方 LINE</a>
+          <button type="button" class="btn btn-ghost" id="copyLine">複製 LINE ID：@708blici</button>
           <button type="button" class="btn btn-ghost" id="copyTemplate">複製詢問範本</button>
         </div>
-        <p class="c4">加 LINE 時請先傳一句「我要接案」或你的需求，讓我知道你是從服務頁來的。</p>
+        <p class="c4">加入官方 LINE 後，請先傳一句「我要接案」或你的需求，讓我知道你是從服務頁來的。</p>
         <p class="c5">台灣優先，加拿大也能做，全程遠端線上完成。</p>
       </div>
     </footer>
@@ -520,7 +528,7 @@
               document.execCommand('copy');
               done();
             } catch (e) {
-              showToast('複製失敗，請手動輸入 LINE ID：lifeab');
+              showToast('複製失敗，請手動輸入 LINE ID：@708blici');
             }
             document.body.removeChild(ta);
           }
@@ -531,7 +539,7 @@
           }
         }
         document.getElementById('copyLine').addEventListener('click', function () {
-          copyText('lifeab', '已複製 LINE ID：lifeab，去 LINE 加好友吧');
+          copyText('@708blici', '已複製官方 LINE ID：@708blici，去 LINE 加好友吧');
         });
         document.getElementById('copyTemplate').addEventListener('click', function () {
           var tpl = '我要接案\n用途：\n功能需求：\n既有網址：（沒有可留空）\n預計時程：';
