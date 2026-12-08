@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Yasée 香氛馬賽液態皂｜72% 橄欖油・7 種香味・券後價 NT$250 起</title>
-<meta name="description" content="Yasée 香氛馬賽液態皂，72% 橄欖油、無添加防腐劑，敏弱肌全家適用。7 種香味可以選，500ml 券後價 NT$250 起。結帳輸入 LALA12076，全商品折 NT$30。">
+<meta name="description" content="Yasée 香氛馬賽液態皂，72% 橄欖油、無添加防腐劑，敏弱肌全家適用。7 種香味可以選，500ml 券後價 NT$250 起。結帳輸入 LALA12076，滿 $280 折 NT$30。">
 <!-- GA4：把 G-NFFN510YRG 換成 Yasee 專用的 GA4 評估 ID（到 Google Analytics 新建一個資源「Yasee」就會拿到） -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NFFN510YRG"></script>
 <script>
@@ -14,6 +14,9 @@ gtag('js', new Date());
 gtag('config', 'G-NFFN510YRG');
 function shopeeClick(where){
   if (typeof gtag === 'function') { gtag('event', 'shopee_click', {'location': where}); }
+}
+function lineClick(){
+  if (typeof gtag === 'function') { gtag('event', 'line_click', {'location': 'yasee-landing'}); }
 }
 function copyCode(){
   var code = 'LALA12076';
@@ -74,6 +77,9 @@ section .lede { text-align: center; color: #6b655a; font-size: 15px; margin-bott
 .step p { font-size: 15px; padding-top: 3px; }
 footer { text-align: center; padding: 20px; font-size: 13px; color: #999; }
 footer a { color: #4a5d23; }
+.bundle .buy { display: inline-block; margin-top: 10px; background: #4a5d23; color: #fff; font-size: 14px; font-weight: 700; padding: 8px 20px; border-radius: 30px; text-decoration: none; }
+.rating { text-align: center; font-size: 15px; color: #c97b1e; font-weight: 700; margin-top: 12px; letter-spacing: 1px; }
+.cta.line { background: #06c755; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -88,8 +94,9 @@ footer a { color: #4a5d23; }
 
 <div class="hero-text">
 <h1>洗澡本來是小事，<br><span>直到你開始期待。</span></h1>
-<p>72% 橄欖油馬賽皂，洗完香香的又不乾。<br>7 種香味可以選，500ml 券後價 NT$250 起。</p>
-<a class="cta" href="https://shopee.tw/shop/1629169711?utm_source=yasee-landing&utm_medium=web&utm_campaign=yasee-soap-dec2026&utm_content=cta-hero" onclick="shopeeClick('hero')" target="_blank" rel="noopener">去蝦皮逛逛</a>
+<p>72% 橄欖油馬賽皂，洗完不乾不緊繃，香味留在身上。<br>7 種香味任你挑，500ml 券後價 NT$250 起。</p>
+<div class="rating">★★★★★ 5.0 分｜蝦皮 49 則評價</div>
+<a class="cta" href="https://shopee.tw/shop/1629169711?utm_source=yasee-landing&utm_medium=web&utm_campaign=yasee-soap-dec2026&utm_content=cta-hero" onclick="shopeeClick('hero')" target="_blank" rel="noopener">挑一瓶屬於你的香味</a>
 <p class="note">蝦皮賣場：Yasee 馬賽皂｜卡斯堤亞皂</p>
 </div>
 
@@ -130,12 +137,12 @@ footer a { color: #4a5d23; }
 
 <section>
 <h2>超值組合</h2>
-<p class="lede">單瓶、組合都有，怎麼買都划算</p>
+<p class="lede">組合買更划算，折扣碼還能再折 $30</p>
 <div class="bundles">
-<div class="bundle"><div class="name">單瓶 500ml</div><div class="desc">7 種香味任選 1 瓶</div><div class="price">NT$250 <small>券後價</small></div></div>
-<div class="bundle"><div class="name">雙 12 超值 1+1 組</div><div class="desc">液態皂 500ml ＋ 慕斯皂 150ml</div><div class="price">NT$458</div></div>
-<div class="bundle"><div class="name">雙 12 超值 3 瓶組</div><div class="desc">液態皂 500ml × 3 瓶</div><div class="price">NT$1,136</div></div>
-<div class="bundle hot"><div class="tag">最划算</div><div class="name">888 買 2+1 超值組</div><div class="desc">液態皂 500ml × 2 瓶 ＋ 慕斯皂 150ml</div><div class="price">NT$858</div></div>
+<div class="bundle"><div class="name">單瓶 500ml</div><div class="desc">7 種香味任選 1 瓶</div><div class="price">NT$250 <small>券後價</small></div><a class="buy" href="https://shopee.tw/product/1629169711/47360762803?utm_source=yasee-landing&utm_medium=web&utm_campaign=yasee-soap-dec2026&utm_content=cta-bundle-single" onclick="shopeeClick('bundle-single')" target="_blank" rel="noopener">買這瓶</a></div>
+<div class="bundle"><div class="name">雙 12 超值 1+1 組</div><div class="desc">液態皂 500ml ＋ 慕斯皂 150ml</div><div class="price">NT$458</div><a class="buy" href="https://shopee.tw/product/1629169711/46671413122?utm_source=yasee-landing&utm_medium=web&utm_campaign=yasee-soap-dec2026&utm_content=cta-bundle-1plus1" onclick="shopeeClick('bundle-1plus1')" target="_blank" rel="noopener">買這個組合</a></div>
+<div class="bundle"><div class="name">雙 12 超值 3 瓶組</div><div class="desc">液態皂 500ml × 3 瓶</div><div class="price">NT$1,136</div><a class="buy" href="https://shopee.tw/product/1629169711/41336608542?utm_source=yasee-landing&utm_medium=web&utm_campaign=yasee-soap-dec2026&utm_content=cta-bundle-3" onclick="shopeeClick('bundle-3')" target="_blank" rel="noopener">買這個組合</a></div>
+<div class="bundle hot"><div class="tag">最划算</div><div class="name">888 買 2+1 超值組</div><div class="desc">液態皂 500ml × 2 瓶 ＋ 慕斯皂 150ml</div><div class="price">NT$858</div><a class="buy" href="https://shopee.tw/shop/1629169711?utm_source=yasee-landing&utm_medium=web&utm_campaign=yasee-soap-dec2026&utm_content=cta-bundle-888" onclick="shopeeClick('bundle-888')" target="_blank" rel="noopener">買這個組合</a></div>
 </div>
 </section>
 
@@ -143,7 +150,7 @@ footer a { color: #4a5d23; }
 <div class="code-box">
 <div class="label">結帳輸入折扣碼</div>
 <div class="code">LALA12076</div>
-<div class="off">全商品折 NT$30</div>
+<div class="off">滿 $280 折 NT$30・雙 12 優惠價，現在買最划算</div>
 <button id="copyBtn" onclick="copyCode()">複製折扣碼</button>
 </div>
 </section>
@@ -152,10 +159,11 @@ footer a { color: #4a5d23; }
 <h2>怎麼買？三步就好</h2>
 <div class="steps">
 <div class="step"><div class="n">1</div><p>點下面的按鈕進蝦皮賣場，挑喜歡的香味跟組合。</p></div>
-<div class="step"><div class="n">2</div><p>結帳時輸入折扣碼 <b>LALA12076</b>，全商品折 NT$30。</p></div>
+<div class="step"><div class="n">2</div><p>結帳時輸入折扣碼 <b>LALA12076</b>，滿 $280 折 NT$30。</p></div>
 <div class="step"><div class="n">3</div><p>下單完成，等香香的馬賽皂寄到家。</p></div>
 </div>
-<a class="cta orange" href="https://shopee.tw/shop/1629169711?utm_source=yasee-landing&utm_medium=web&utm_campaign=yasee-soap-dec2026&utm_content=cta-bottom" onclick="shopeeClick('bottom')" target="_blank" rel="noopener">去蝦皮下單</a>
+<a class="cta orange" href="https://shopee.tw/shop/1629169711?utm_source=yasee-landing&utm_medium=web&utm_campaign=yasee-soap-dec2026&utm_content=cta-bottom" onclick="shopeeClick('bottom')" target="_blank" rel="noopener">去蝦皮下單，折 $30</a>
+<a class="cta line" href="https://line.me/ti/p/@708blici" onclick="lineClick()" target="_blank" rel="noopener">有問題？加 LINE 問我</a>
 <p class="note">蝦皮賣場・全省店到店交貨</p>
 </section>
 
