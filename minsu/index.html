@@ -170,6 +170,8 @@ section{padding:64px 0 8px}
   display:grid;place-items:center;font-size:19px;color:transparent;margin-top:2px}
 .check-row[aria-pressed="true"]{border-color:var(--good)}
 .check-row[aria-pressed="true"] .box{background:var(--good);border-color:var(--good);color:#fff}
+.check-row.need{border-color:var(--bad);box-shadow:0 0 0 4px rgba(192,57,43,.18)}
+.check-row,.err,.wiz-nav .btn,label.f input{scroll-margin-bottom:130px;scroll-margin-top:24px}
 
 /* pay */
 .pay-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
@@ -437,6 +439,7 @@ footer{padding:44px 0 30px;color:var(--muted);font-size:15.5px;text-align:center
           <div class="panel-step" id="step4">
             <h3>第四步：付訂金，房間就是你的</h3>
             <p class="lead" id="payLead"></p>
+            <p class="err" id="err4" aria-live="polite"></p>
             <div class="guest-fields">
               <label class="f">姓名<input type="text" id="gName" placeholder="例：王小明" autocomplete="name"></label>
               <label class="f">手機（門鎖密碼傳到這支）<input type="tel" id="gPhone" placeholder="例：+1 403 555 0123" autocomplete="tel"></label>
@@ -447,7 +450,6 @@ footer{padding:44px 0 30px;color:var(--muted);font-size:15.5px;text-align:center
               <button type="button" data-pay="Apple Pay / Google Pay" aria-pressed="false">Apple Pay / Google Pay</button>
               <button type="button" data-pay="Interac e-Transfer" aria-pressed="false">Interac e-Transfer</button>
             </div>
-            <p class="err" id="err4" aria-live="polite"></p>
             <button type="button" class="btn" id="payBtn" style="width:100%;min-height:64px;font-size:21px"></button>
             <p class="fine" style="margin-top:10px">示範站，按下去不會真的扣款。正式版這裡接金流，付款失敗房間會先幫你留著，不會被別人訂走。</p>
             <button type="button" class="demo-link" id="failDemo">示範：模擬一次付款失敗，看看會怎樣</button>
@@ -932,7 +934,11 @@ function renderBar(){
   }
   $("barInfo").textContent = room().name+" · "+t.n+" 晚 · "+S.guests+" 人";
   $("barTotal").textContent = "訂金 "+money(t.deposit);
-  $("barBtn").textContent = ["下一步：人數加購","下一步：看規則","下一步：付訂金","付訂金"][S.step-1];
+  if(S.step===1 && !(S.ci&&S.co)) $("barBtn").textContent = "先選入住與退房日";
+  else if(S.step===3 && !(S.agree1&&S.agree2))
+    $("barBtn").textContent = (!S.agree1&&!S.agree2) ? "先勾選上面兩個同意" : "還差一個同意要勾";
+  else if(S.step===4) $("barBtn").textContent = "付訂金 "+money(t.deposit);
+  else $("barBtn").textContent = ["下一步：人數加購","下一步：看規則","下一步：付訂金","付訂金"][S.step-1];
 }
 
 /* ---------- my order ---------- */
@@ -1035,11 +1041,16 @@ function renderOwner(){
 }
 
 /* ---------- booking submit ---------- */
+function showErr(id,msg,focusEl){
+  $(id).textContent=msg;
+  (focusEl||$(id)).scrollIntoView({behavior:"smooth",block:"center"});
+  if(focusEl) setTimeout(function(){ focusEl.focus({preventScroll:true}); },350);
+}
 function submitBooking(){
   var name=$("gName").value.trim(), phone=$("gPhone").value.trim(), email=$("gEmail").value.trim();
-  if(!name){ $("err4").textContent="請填姓名，確認信上要寫你的名字。"; $("gName").focus(); return; }
-  if(phone.replace(/\D/g,"").length<7){ $("err4").textContent="請填手機，門鎖密碼要傳到這支。"; $("gPhone").focus(); return; }
-  if(email.indexOf("@")<1){ $("err4").textContent="請填正確的電子信箱，確認信要寄到那裡。"; $("gEmail").focus(); return; }
+  if(!name){ showErr("err4","還沒填姓名——確認信上要寫你的名字，填好再按付訂金。",$("gName")); return; }
+  if(phone.replace(/\D/g,"").length<7){ showErr("err4","還沒填手機——門鎖密碼要傳到這支，填好再按付訂金。",$("gPhone")); return; }
+  if(email.indexOf("@")<1){ showErr("err4","電子信箱還沒填對——確認信要寄到那裡，填好再按付訂金。",$("gEmail")); return; }
   $("err4").textContent="";
   var t=totals();
   S.order={
@@ -1060,17 +1071,26 @@ function submitBooking(){
 /* ---------- validation per step ---------- */
 function nextFromStep(){
   if(S.step===1){
-    if(!S.ci||!S.co){ $("err1").textContent="先點入住日、再點退房日，選好才能下一步。"; return; }
+    if(!S.ci||!S.co){ showErr("err1","還沒選好日期：先點入住日、再點退房日，選好才能下一步。",$("cals")); return; }
     $("err1").textContent=""; goStep(2);
   } else if(S.step===2){
     if(S.guests>room().cap){
-      $("err2").textContent=room().name+"最多住 "+room().cap+" 人，你們 "+S.guests+
-        " 人建議改整棟包棟（最多 8 人），回第一步切換就好。";
+      showErr("err2",room().name+"最多住 "+room().cap+" 人，你們 "+S.guests+
+        " 人建議改整棟包棟（最多 8 人），回第一步切換就好。");
       return;
     }
     $("err2").textContent=""; goStep(3);
   } else if(S.step===3){
-    if(!S.agree1||!S.agree2){ $("err3").textContent="兩個都要勾，勾完才能付訂金。慢慢看，不急。"; return; }
+    if(!S.agree1||!S.agree2){
+      $("agree1").classList.toggle("need",!S.agree1);
+      $("agree2").classList.toggle("need",!S.agree2);
+      var missing = (!S.agree1&&!S.agree2) ? "上面兩個同意都還沒勾"
+        : (!S.agree1 ? "第一個同意（取消退費規則）還沒勾" : "第二個同意（入住規矩）還沒勾");
+      showErr("err3",missing+"，勾完按鈕就會變成「下一步：付訂金」。",
+        $(!S.agree1?"agree1":"agree2"));
+      renderBar();
+      return;
+    }
     $("err3").textContent=""; goStep(4);
   } else if(S.step===4){
     submitBooking();
@@ -1108,8 +1128,16 @@ function renderAll(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-back]"),function(b){
     b.addEventListener("click",function(){ goStep(+b.getAttribute("data-back")); });
   });
-  $("agree1").addEventListener("click",function(){ S.agree1=!S.agree1; renderRefund(); });
-  $("agree2").addEventListener("click",function(){ S.agree2=!S.agree2; renderRefund(); });
+  $("agree1").addEventListener("click",function(){
+    S.agree1=!S.agree1; $("agree1").classList.remove("need");
+    if(S.agree1&&S.agree2) $("err3").textContent="";
+    renderRefund(); renderBar();
+  });
+  $("agree2").addEventListener("click",function(){
+    S.agree2=!S.agree2; $("agree2").classList.remove("need");
+    if(S.agree1&&S.agree2) $("err3").textContent="";
+    renderRefund(); renderBar();
+  });
   Array.prototype.forEach.call(document.querySelectorAll("#payMethods button"),function(b){
     b.addEventListener("click",function(){ S.payMethod=b.getAttribute("data-pay"); renderPay(); });
   });
@@ -1157,11 +1185,7 @@ function renderAll(){
   toggleBar();
   $("barBtn").addEventListener("click",function(){
     if(S.order){ document.getElementById("myorderSec").scrollIntoView({behavior:"smooth"}); return; }
-    var wiz=$("wizard").getBoundingClientRect();
-    if(wiz.top > window.innerHeight*0.6 || wiz.bottom < 0){
-      document.getElementById("booking").scrollIntoView({behavior:"smooth"});
-      return;
-    }
+    /* 底部 bar 永遠直接推進／提示缺什麼，不先捲動吞掉這一下點擊 */
     nextFromStep();
   });
 })();
