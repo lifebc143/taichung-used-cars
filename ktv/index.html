@@ -17,8 +17,8 @@ a{color:#ffd166}
 <body>
 <main>
 <h1>🎤 KTV 點歌台</h1>
-<p class="sub">免費 Chrome 擴充功能 v1.5.1：在 Chrome 側邊欄搜尋 YouTube 歌曲、排隊點歌，內建升降調、消原唱、錄音（人聲＋伴奏一起錄）。</p>
-<button id="dl">⬇ 下載 KTV 點歌台 v1.5.1（zip）</button>
+<p class="sub">免費 Chrome 擴充功能 v1.5.2：在 Chrome 側邊欄搜尋 YouTube 歌曲、排隊點歌，內建升降調、消原唱、錄音（人聲＋伴奏一起錄）。</p>
+<button id="dl">⬇ 下載 KTV 點歌台 v1.5.2（zip）</button>
 <div class="card">
 <h2>安裝方法（1 分鐘）</h2>
 <ol>
@@ -380,7 +380,7 @@ document.getElementById('dl').addEventListener('click', () => {
   const bytes = new Uint8Array(bin.length);
   for (let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
   const url = URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
-  const a=document.createElement('a'); a.href=url; a.download='ktv-extension-v1.5.1.zip'; a.click();
+  const a=document.createElement('a'); a.href=url; a.download='ktv-extension-v1.5.2.zip'; a.click();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
 });
 </script>
