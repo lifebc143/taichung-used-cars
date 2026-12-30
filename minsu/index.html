@@ -1062,6 +1062,7 @@ function submitBooking(){
     n:t.n, guests:S.guests, deposit:t.deposit, balance:t.balance, total:t.total,
     balancePaid:false, registered:false, cleaned:false
   };
+  try{fetch("https://www.carhub.com.tw/minsu-mail.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,email:email,phone:phone,no:S.order.no,roomName:S.order.roomName,checkin:fmt(S.order.ci),checkout:fmt(S.order.co),nights:S.order.n,guests:S.order.guests,deposit:money(S.order.deposit)})}).catch(function(){});}catch(e){}
   $("regNames").value=name;
   $("myorderSec").style.display="";
   renderMyOrder(); renderOwner(); renderBar();
