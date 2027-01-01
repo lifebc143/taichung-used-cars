@@ -62,9 +62,10 @@ footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
 <main>
 <h1>點歌台</h1>
 <p class="sub">手機版・老人版：不用安裝，打開就能唱</p>
+<p style="font-size:15px;color:#ffd166;font-weight:800;margin:0 0 10px">版本 v20270102-0216（看到這個就是最新版）</p>
 
 <div class="playerWrap"><div class="ratio"><div id="player"></div></div></div>
-<div class="now" id="nowTitle">先選一首歌，按「播放」就開始</div>
+<div class="now" id="nowTitle">正在唱：江蕙－家後（伴唱版）</div>
 
 <div class="controls">
 <button class="primary" id="btnPlay">▶ 播放</button>
@@ -72,6 +73,17 @@ footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
 <button class="teal" id="btnNext">⏭ 下一首</button>
 <button id="btnRestart">↺ 重唱</button>
 <button class="purple wide" id="btnFavNow">☆ 收藏這首</button>
+</div>
+
+<div class="card" style="border:2px solid #ffb703;margin-top:4px">
+<h2>🎚 升降調</h2>
+<p style="font-size:21px;font-weight:800">網頁版直接唱，升降調用手機專用版</p>
+<div class="controls" style="grid-template-columns:1fr 1fr 1fr">
+<button id="btnPitchDown">降調 －</button>
+<button id="btnPitchReset">原調</button>
+<button id="btnPitchUp">升調 ＋</button>
+</div>
+<p class="note" id="pitchNote">手機網頁版碰不到 YouTube 聲音，不能在這裡升降調。按上面任何一個，會帶你去下載手機專用版，裝好就能升調、降調、消原唱。</p>
 </div>
 
 <div class="card">
@@ -87,7 +99,7 @@ footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
 <a class="bigLink" id="recDownload" style="display:none" download>⬇ 下載錄音</a>
 </div>
 
-<div class="card">
+<div class="card" id="lemurCard">
 <h2>🎚 升降調・消原唱（Lemur 手機版）</h2>
 <p>手機網頁版不能升降調、不能消原唱，因為 YouTube 播放器不給我們碰聲音。</p>
 <p>要用升降調和消原唱，請用 Lemur Browser 裝手機專用版：下載解壓縮，Lemur 擴充功能管理 → 開發者模式 → 載入已解壓的資料夾。開 YouTube 播歌，右下角按「🎚 點歌台」，按啟用升降調，再按 ＋／－。</p>
@@ -114,8 +126,9 @@ footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
 </div>
 
 <div class="card">
-<h2>📋 排隊清單</h2>
+<h2>📋 排隊清單 <span id="queueCount"></span></h2>
 <div id="queue"></div>
+<button id="btnClearQueue" style="width:100%;margin-top:10px">🗑 清除排隊</button>
 </div>
 
 <div class="card">
@@ -143,7 +156,7 @@ footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
 <p>放好以後，桌面按一下就開，像 App 一樣。</p>
 </div>
 
-<footer>ammolite.life 點歌台手機版<br>免費使用，唱歌開心最重要</footer>
+<footer>ammolite.life 點歌台手機版 v20270102-0216<br>免費使用，唱歌開心最重要</footer>
 </main>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
@@ -157,10 +170,11 @@ var PRESETS=[
 {videoId:'CBEZDcrZJhE',title:'洪榮宏－一支小雨傘（伴唱版）'},
 {videoId:'imdtD3tOohI',title:'陳一郎－紅燈碼頭（伴唱版）'}
 ];
-var player=null,ready=false,current=null,fallback=false;
+var player=null,ready=false,current=PRESETS[0],fallback=false,userStarted=false;
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var queue=load('ktvMobileQueue',[]),favs=load('ktvMobileFavs',[]),history=load('ktvMobileHistory',[]);
+var queue=load('ktvMobileQueue',[]),favs=load('ktvMobileFavs',[]),histList=load('ktvMobileHistory',[]);
+if(!Array.isArray(queue))queue=[];if(!Array.isArray(favs))favs=[];if(!Array.isArray(histList))histList=[];
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function thumb(id){return 'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'}
 function ga(n){if(window.gtag)gtag('event',n)}
@@ -174,8 +188,8 @@ function renderAll(){
  renderList(document.getElementById('presets'),PRESETS,'');
  renderList(document.getElementById('queue'),queue,'還沒有排隊的歌。選一首按「＋ 排隊」。');
  renderList(document.getElementById('favs'),favs,'還沒有收藏。唱到喜歡的，按「收藏這首」。');
- renderList(document.getElementById('history'),history,'還沒有唱過的歌。');
- save('ktvMobileQueue',queue);save('ktvMobileFavs',favs);save('ktvMobileHistory',history);
+ renderList(document.getElementById('history'),histList,'還沒有唱過的歌。');
+ var qc=document.getElementById('queueCount');if(qc)qc.textContent=queue.length?'（'+queue.length+' 首，按下一首先播這些）':'（空的，按下一首播熱門老歌）';save('ktvMobileQueue',queue);save('ktvMobileFavs',favs);save('ktvMobileHistory',histList);
 }
 function fallbackEmbed(song){
  fallback=true;
@@ -183,13 +197,12 @@ function fallbackEmbed(song){
  ratio.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+song.videoId+'?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube 播放器"></iframe>';
 }
 function playSong(song){
- current=song;
- document.getElementById('nowTitle').textContent='正在唱：'+song.title;
- history=[song].concat(history.filter(function(s){return s.videoId!==song.videoId})).slice(0,12);
+ userStarted=true;current=song;
+ document.getElementById('nowTitle').textContent='⏭ 切換中：'+song.title;
+ histList=[song].concat(histList.filter(function(s){return s.videoId!==song.videoId})).slice(0,12);
  renderAll();ga('ktv_mobile_play');
- document.querySelector('.playerWrap').scrollIntoView({behavior:'smooth',block:'start'});
  if(fallback){fallbackEmbed(song);return;}
- if(player&&ready){player.loadVideoById(song.videoId);player.playVideo();player.setVolume(+document.getElementById('vol').value);player.setPlaybackRate(+document.getElementById('rate').value/100);}
+ if(player&&ready){try{player.loadVideoById(song.videoId);player.playVideo();player.setVolume(+document.getElementById('vol').value);player.setPlaybackRate(+document.getElementById('rate').value/100);document.getElementById('nowTitle').textContent='正在唱：'+song.title;}catch(e){fallbackEmbed(song);document.getElementById('nowTitle').textContent='正在唱：'+song.title+'（若沒聲音，請按影片中間播放）';}}
  else{
   document.getElementById('nowTitle').textContent='準備播放：'+song.title;
   setTimeout(function(){if(!ready&&current&&current.videoId===song.videoId){fallbackEmbed(song);document.getElementById('nowTitle').textContent='正在唱：'+song.title;}},2500);
@@ -204,8 +217,9 @@ function nextSong(){
 window.onYouTubeIframeAPIReady=function(){
  if(fallback)return;
  player=new YT.Player('player',{videoId:PRESETS[0].videoId,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{
-  onReady:function(){if(fallback)return;ready=true;player.setVolume(+document.getElementById('vol').value);if(current){player.loadVideoById(current.videoId);player.playVideo();player.setPlaybackRate(+document.getElementById('rate').value/100);document.getElementById('nowTitle').textContent='正在唱：'+current.title;}},
-  onStateChange:function(e){if(e.data===YT.PlayerState.ENDED)nextSong();}
+  onReady:function(){if(fallback)return;ready=true;player.setVolume(+document.getElementById('vol').value);if(userStarted&&current){player.loadVideoById(current.videoId);player.playVideo();player.setPlaybackRate(+document.getElementById('rate').value/100);document.getElementById('nowTitle').textContent='正在唱：'+current.title;}},
+  onStateChange:function(e){if(e.data===YT.PlayerState.ENDED)nextSong();},
+  onError:function(e){document.getElementById('nowTitle').textContent='這首播不出來，自動跳下一首…';setTimeout(nextSong,800);}
  }});
 };
 document.addEventListener('click',function(e){
@@ -215,7 +229,20 @@ document.addEventListener('click',function(e){
 });
 document.getElementById('btnPlay').onclick=function(){if(!current)playSong(PRESETS[0]);else if(fallback)fallbackEmbed(current);else if(player&&ready)player.playVideo();else playSong(current);};
 document.getElementById('btnPause').onclick=function(){if(player&&ready&&!fallback)player.pauseVideo();else document.getElementById('nowTitle').textContent='請按影片中間暫停。正在唱：'+((current&&current.title)||'');};
+
+function goPitch(label){
+ document.getElementById('pitchNote').textContent='你要'+label+'：請用手機專用版（Lemur），下面按下載，裝好開 YouTube 右下角「🎚 點歌台」就能'+label+'。';
+ var c=document.getElementById('lemurCard');
+ c.scrollIntoView({behavior:'smooth',block:'start'});
+ c.style.boxShadow='0 0 0 4px #ffb703';
+ setTimeout(function(){c.style.boxShadow='';},2500);
+ ga('ktv_mobile_pitch_click');
+}
+document.getElementById('btnPitchDown').onclick=function(){goPitch('降調');};
+document.getElementById('btnPitchReset').onclick=function(){goPitch('回原調');};
+document.getElementById('btnPitchUp').onclick=function(){goPitch('升調');};
 document.getElementById('btnNext').onclick=nextSong;
+document.getElementById('btnClearQueue').onclick=function(){queue=[];renderAll();document.getElementById('nowTitle').textContent='排隊已清除，按下一首播熱門老歌';};
 document.getElementById('btnRestart').onclick=function(){if(!current){playSong(PRESETS[0]);return;}if(fallback){fallbackEmbed(current);return;}if(player&&ready){player.seekTo(0,true);player.playVideo();}else playSong(current);};
 document.getElementById('btnFavNow').onclick=function(){
  if(!current){document.getElementById('nowTitle').textContent='先選一首歌，再收藏';return}
@@ -244,7 +271,7 @@ document.getElementById('btnLink').onclick=function(){
  fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)+'&format=json')
   .then(function(r){return r.json()}).then(function(d){
    if(d&&d.title){song.title=d.title;current=song;document.getElementById('nowTitle').textContent='正在唱：'+d.title;
-    history[0]=song;renderAll();}
+    histList[0]=song;renderAll();}
   }).catch(function(){});
 };
 document.getElementById('vol').oninput=function(){document.getElementById('volVal').textContent=this.value;if(player&&ready)player.setVolume(+this.value);};
