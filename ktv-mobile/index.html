@@ -62,7 +62,7 @@ footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
 <main>
 <h1>點歌台</h1>
 <p class="sub">手機版・老人版：不用安裝，打開就能唱</p>
-<p style="font-size:15px;color:#ffd166;font-weight:800;margin:0 0 10px">版本 v20270102-0226（看到這個就是最新版）</p>
+<p style="font-size:15px;color:#ffd166;font-weight:800;margin:0 0 10px">版本 v20270102-0244（看到這個就是最新版）</p>
 
 <div class="playerWrap"><div class="ratio"><div id="player"></div></div></div>
 <div class="now" id="nowTitle">正在唱：江蕙－家後（伴唱版）</div>
@@ -156,7 +156,7 @@ footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
 <p>放好以後，桌面按一下就開，像 App 一樣。</p>
 </div>
 
-<footer>ammolite.life 點歌台手機版 v20270102-0226<br>免費使用，唱歌開心最重要</footer>
+<footer>ammolite.life 點歌台手機版 v20270102-0244<br>免費使用，唱歌開心最重要</footer>
 </main>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
@@ -337,7 +337,7 @@ document.getElementById('btnMobileZip').onclick=function(){
  var bin=atob(MOBILE_ZIP_B64);var bytes=new Uint8Array(bin.length);
  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
  var url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
- var a=document.createElement('a');a.href=url;a.download='ammolite.live-ktv-mobile-v2.zip';
+ var a=document.createElement('a');a.href=url;a.download='ammolite.life-ktv-mobile-v2.zip';
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(function(){URL.revokeObjectURL(url);},4000);
  ga('ktv_mobile_zip_download');
