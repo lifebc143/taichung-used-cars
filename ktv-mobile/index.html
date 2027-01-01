@@ -109,7 +109,7 @@ footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
 </div>
 
 <div class="card">
-<h2>🎵 熱門老歌，先唱這些</h2><p class="note">有標伴奏版的是本來就沒原唱；其他是原唱版，要消原唱請用 Lemur 手機專用版即時消，或找 KTV 伴唱版貼連結進來。</p>
+<h2>🎵 熱門老歌伴唱版，先唱這些</h2><p class="note">這 8 首全部是 KTV 伴唱／伴奏版，本來就沒有原唱，可以直接跟著唱。按「下一首」會一首接一首循環播放。</p>
 <div id="presets"></div>
 </div>
 
@@ -148,14 +148,14 @@ footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 var PRESETS=[
-{videoId:'OxB4rDCy7AY',title:'江蕙－家後（伴奏版）'},
-{videoId:'mOBGmOnVHlE',title:'鄧麗君－月亮代表我的心'},
-{videoId:'H9slr8U7Peo',title:'費玉清－一剪梅（伴奏版）'},
-{videoId:'Yvg3L7RbFHY',title:'蔡琴－恰似你的溫柔'},
-{videoId:'zHW34aGxPco',title:'鳳飛飛－追夢人'},
-{videoId:'rBiE1dNaSqg',title:'葉啟田－愛拚才會贏'},
-{videoId:'P8GiUSfbbtI',title:'洪榮宏－一支小雨傘'},
-{videoId:'YcejVayZLGI',title:'陳一郎－行船人的純情曲'}
+{videoId:'iOww9kdfnQk',title:'江蕙－家後（伴唱版）'},
+{videoId:'0Dsr0rW4PLM',title:'鄧麗君－月亮代表我的心（伴唱版）'},
+{videoId:'H9slr8U7Peo',title:'費玉清－一剪梅（伴唱版）'},
+{videoId:'Z7I6ACXQPUw',title:'蔡琴－恰似你的溫柔（伴唱版）'},
+{videoId:'-84lnOdYgDc',title:'鳳飛飛－追夢人（伴唱版）'},
+{videoId:'HPgup6O5cck',title:'葉啟田－愛拚才會贏（伴唱版）'},
+{videoId:'CBEZDcrZJhE',title:'洪榮宏－一支小雨傘（伴唱版）'},
+{videoId:'imdtD3tOohI',title:'陳一郎－紅燈碼頭（伴唱版）'}
 ];
 var player=null,ready=false,current=null;
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
@@ -185,12 +185,14 @@ function playSong(song){
  if(player&&ready){player.loadVideoById(song.videoId);player.setVolume(+document.getElementById('vol').value);player.setPlaybackRate(+document.getElementById('rate').value/100);}
 }
 function nextSong(){
- if(queue.length){var s=queue.shift();renderAll();playSong(s);}
- else{document.getElementById('nowTitle').textContent='排隊清單是空的，先選一首歌吧';}
+ if(queue.length){var s=queue.shift();renderAll();playSong(s);return;}
+ var idx=-1;
+ if(current){for(var i=0;i<PRESETS.length;i++){if(PRESETS[i].videoId===current.videoId){idx=i;break;}}}
+ playSong(PRESETS[(idx+1)%PRESETS.length]);
 }
 window.onYouTubeIframeAPIReady=function(){
  player=new YT.Player('player',{videoId:PRESETS[0].videoId,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{
-  onReady:function(){ready=true;player.setVolume(80);},
+  onReady:function(){ready=true;player.setVolume(+document.getElementById('vol').value);if(current){player.loadVideoById(current.videoId);player.setPlaybackRate(+document.getElementById('rate').value/100);}},
   onStateChange:function(e){if(e.data===YT.PlayerState.ENDED)nextSong();}
  }});
 };
@@ -199,10 +201,10 @@ document.addEventListener('click',function(e){
  if(p)playSong({videoId:p.dataset.play,title:p.dataset.title});
  if(q){queue.push({videoId:q.dataset.queue,title:q.dataset.title});renderAll();document.getElementById('nowTitle').textContent='已排隊：'+q.dataset.title;}
 });
-document.getElementById('btnPlay').onclick=function(){if(!current)playSong(PRESETS[0]);else if(player&&ready)player.playVideo();};
-document.getElementById('btnPause').onclick=function(){if(player&&ready)player.pauseVideo();};
+document.getElementById('btnPlay').onclick=function(){if(!current)playSong(PRESETS[0]);else if(player&&ready)player.playVideo();else document.getElementById('nowTitle').textContent='播放器準備中，馬上開始：'+current.title;};
+document.getElementById('btnPause').onclick=function(){if(player&&ready)player.pauseVideo();else document.getElementById('nowTitle').textContent='播放器還在準備，請等一下再按暫停';};
 document.getElementById('btnNext').onclick=nextSong;
-document.getElementById('btnRestart').onclick=function(){if(player&&ready){player.seekTo(0,true);player.playVideo();}};
+document.getElementById('btnRestart').onclick=function(){if(!current){playSong(PRESETS[0]);return;}if(player&&ready){player.seekTo(0,true);player.playVideo();}else document.getElementById('nowTitle').textContent='播放器準備中，馬上重唱：'+current.title;};
 document.getElementById('btnFavNow').onclick=function(){
  if(!current){document.getElementById('nowTitle').textContent='先選一首歌，再收藏';return}
  if(!favs.some(function(s){return s.videoId===current.videoId}))favs.unshift(current);
