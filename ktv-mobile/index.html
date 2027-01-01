@@ -77,7 +77,7 @@ footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
 <div class="card">
 <h2>🎙 錄音（錄下你唱的）</h2>
 <p>先選一首歌播放，再按開始錄音，邊唱邊錄。唱完按停止，馬上可以試聽、下載。</p>
-<p class="note">戴耳機：只錄你的聲音。開喇叭：會同時錄到伴奏和你的聲音。這是麥克風錄音，不能混音，也不能消原唱。</p>
+<p style="font-size:22px;font-weight:800;background:#3a2a00;border:2px solid #ffb703;border-radius:14px;padding:14px">⚠️ 要錄到音樂：不要戴耳機！<br>開手機喇叭唱，麥克風會同時收到音樂和你的聲音。<br>戴耳機只會錄到你的聲音，音樂不會進去。</p><p class="note">網頁版是麥克風錄音，不能把音樂直接混進去，也不能消原唱。要人聲＋伴奏直接混音錄，請用下面 Lemur 手機專用版。</p>
 <div class="controls">
 <button class="primary" id="btnRec">🔴 開始錄音</button>
 <button id="btnRecStop" disabled>⏹ 停止錄音</button>
@@ -157,7 +157,7 @@ var PRESETS=[
 {videoId:'CBEZDcrZJhE',title:'洪榮宏－一支小雨傘（伴唱版）'},
 {videoId:'imdtD3tOohI',title:'陳一郎－紅燈碼頭（伴唱版）'}
 ];
-var player=null,ready=false,current=null;
+var player=null,ready=false,current=null,fallback=false;
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var queue=load('ktvMobileQueue',[]),favs=load('ktvMobileFavs',[]),history=load('ktvMobileHistory',[]);
@@ -177,12 +177,23 @@ function renderAll(){
  renderList(document.getElementById('history'),history,'還沒有唱過的歌。');
  save('ktvMobileQueue',queue);save('ktvMobileFavs',favs);save('ktvMobileHistory',history);
 }
+function fallbackEmbed(song){
+ fallback=true;
+ var ratio=document.querySelector('.playerWrap .ratio');
+ ratio.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+song.videoId+'?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube 播放器"></iframe>';
+}
 function playSong(song){
  current=song;
  document.getElementById('nowTitle').textContent='正在唱：'+song.title;
  history=[song].concat(history.filter(function(s){return s.videoId!==song.videoId})).slice(0,12);
  renderAll();ga('ktv_mobile_play');
- if(player&&ready){player.loadVideoById(song.videoId);player.setVolume(+document.getElementById('vol').value);player.setPlaybackRate(+document.getElementById('rate').value/100);}
+ document.querySelector('.playerWrap').scrollIntoView({behavior:'smooth',block:'start'});
+ if(fallback){fallbackEmbed(song);return;}
+ if(player&&ready){player.loadVideoById(song.videoId);player.playVideo();player.setVolume(+document.getElementById('vol').value);player.setPlaybackRate(+document.getElementById('rate').value/100);}
+ else{
+  document.getElementById('nowTitle').textContent='準備播放：'+song.title;
+  setTimeout(function(){if(!ready&&current&&current.videoId===song.videoId){fallbackEmbed(song);document.getElementById('nowTitle').textContent='正在唱：'+song.title;}},2500);
+ }
 }
 function nextSong(){
  if(queue.length){var s=queue.shift();renderAll();playSong(s);return;}
@@ -191,8 +202,9 @@ function nextSong(){
  playSong(PRESETS[(idx+1)%PRESETS.length]);
 }
 window.onYouTubeIframeAPIReady=function(){
+ if(fallback)return;
  player=new YT.Player('player',{videoId:PRESETS[0].videoId,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{
-  onReady:function(){ready=true;player.setVolume(+document.getElementById('vol').value);if(current){player.loadVideoById(current.videoId);player.setPlaybackRate(+document.getElementById('rate').value/100);}},
+  onReady:function(){if(fallback)return;ready=true;player.setVolume(+document.getElementById('vol').value);if(current){player.loadVideoById(current.videoId);player.playVideo();player.setPlaybackRate(+document.getElementById('rate').value/100);document.getElementById('nowTitle').textContent='正在唱：'+current.title;}},
   onStateChange:function(e){if(e.data===YT.PlayerState.ENDED)nextSong();}
  }});
 };
@@ -201,10 +213,10 @@ document.addEventListener('click',function(e){
  if(p)playSong({videoId:p.dataset.play,title:p.dataset.title});
  if(q){queue.push({videoId:q.dataset.queue,title:q.dataset.title});renderAll();document.getElementById('nowTitle').textContent='已排隊：'+q.dataset.title;}
 });
-document.getElementById('btnPlay').onclick=function(){if(!current)playSong(PRESETS[0]);else if(player&&ready)player.playVideo();else document.getElementById('nowTitle').textContent='播放器準備中，馬上開始：'+current.title;};
-document.getElementById('btnPause').onclick=function(){if(player&&ready)player.pauseVideo();else document.getElementById('nowTitle').textContent='播放器還在準備，請等一下再按暫停';};
+document.getElementById('btnPlay').onclick=function(){if(!current)playSong(PRESETS[0]);else if(fallback)fallbackEmbed(current);else if(player&&ready)player.playVideo();else playSong(current);};
+document.getElementById('btnPause').onclick=function(){if(player&&ready&&!fallback)player.pauseVideo();else document.getElementById('nowTitle').textContent='請按影片中間暫停。正在唱：'+((current&&current.title)||'');};
 document.getElementById('btnNext').onclick=nextSong;
-document.getElementById('btnRestart').onclick=function(){if(!current){playSong(PRESETS[0]);return;}if(player&&ready){player.seekTo(0,true);player.playVideo();}else document.getElementById('nowTitle').textContent='播放器準備中，馬上重唱：'+current.title;};
+document.getElementById('btnRestart').onclick=function(){if(!current){playSong(PRESETS[0]);return;}if(fallback){fallbackEmbed(current);return;}if(player&&ready){player.seekTo(0,true);player.playVideo();}else playSong(current);};
 document.getElementById('btnFavNow').onclick=function(){
  if(!current){document.getElementById('nowTitle').textContent='先選一首歌，再收藏';return}
  if(!favs.some(function(s){return s.videoId===current.videoId}))favs.unshift(current);
