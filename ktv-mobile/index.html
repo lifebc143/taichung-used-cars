@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ammolite.life 點歌台手機版｜老人版大字點歌</title>
+<meta name="description" content="不用安裝，打開連結就能唱。ammolite.life 點歌台手機版：大字、大按鈕，YouTube 點歌排隊、收藏、最近唱過，長輩也好按。">
+<meta name="theme-color" content="#111111">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-98E2X3NNL9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-98E2X3NNL9');gtag('event','ktv_mobile_open');</script>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:#0d0d0f;color:#fff;line-height:1.55}
+a{color:#ffd166}
+.topbar{height:6px;background:linear-gradient(90deg,#ff7a18,#ffb703,#2ec4b6,#4361ee,#9b5de5,#f15bb5)}
+.adbar{display:grid;grid-template-columns:1fr 1fr;gap:0;background:#171717;border-bottom:1px solid #333}
+.adbar a{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:9px 12px;text-decoration:none;font-size:15px;line-height:1.35}
+.ad-left{color:#fff;border-right:1px solid #333}
+.ad-left b{font-size:17px;letter-spacing:.2px}
+.ad-left span{color:#ffd166;font-weight:700}
+.ad-right{color:#ffe082;font-weight:700;text-align:left}
+.ad-right small{font-size:14px;color:#fff3c4;font-weight:600}
+main{max-width:760px;margin:0 auto;padding:16px 14px 44px}
+h1{font-size:34px;margin:8px 0 2px;letter-spacing:.5px}
+.sub{font-size:19px;color:#e8e3d8;margin:0 0 14px}
+.playerWrap{background:#000;border:1px solid #333;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.ratio{position:relative;padding-top:56.25%}
+.ratio iframe,.ratio #player{position:absolute;inset:0;width:100%;height:100%;border:0}
+.now{font-size:21px;font-weight:800;margin:14px 2px 10px;word-break:break-word}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:16px;min-height:64px;padding:14px 12px;font-size:21px;font-weight:800;background:#26262a;color:#fff;border:1px solid #444}
+button:active{transform:scale(.98)}
+.primary{background:linear-gradient(135deg,#ff7a18,#ffb703);color:#1a1200;border:0}
+.teal{background:#0f766e;border:0}
+.purple{background:#6d28d9;border:0}
+.wide{grid-column:1/-1}
+.card{background:#17171a;border:1px solid #333;border-radius:18px;padding:16px;margin:16px 0}
+.card h2{font-size:25px;margin:0 0 10px}
+.card p{font-size:18px;color:#eee;margin:8px 0}
+input[type=text]{width:100%;font-size:22px;padding:16px;border-radius:14px;border:2px solid #555;background:#fff;color:#111;margin:6px 0 12px}
+.song{display:flex;gap:12px;align-items:center;background:#202024;border:1px solid #38383f;border-radius:16px;padding:12px;margin:10px 0}
+.song img{width:96px;height:54px;object-fit:cover;border-radius:10px;flex:0 0 auto;background:#333}
+.songTitle{font-size:19px;font-weight:800;word-break:break-word}
+.songBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.songBtns button{min-height:52px;font-size:18px;padding:10px}
+.empty{font-size:18px;color:#cfcfcf}
+.rangeRow{display:grid;grid-template-columns:96px 1fr 56px;align-items:center;gap:10px;font-size:19px;font-weight:700;margin:12px 0}
+input[type=range]{width:100%;height:36px}
+.note{font-size:17px;color:#ddd}
+.bigLink{display:block;text-align:center;text-decoration:none;background:#26262a;border:1px solid #555;color:#fff;border-radius:16px;padding:16px;font-size:20px;font-weight:800;margin:12px 0}
+footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
+@media(max-width:420px){.adbar a{font-size:13.5px;padding:8px 9px;min-height:60px}.ad-left b{font-size:15px}.ad-right small{font-size:12.5px}h1{font-size:30px}.song img{width:78px;height:44px}}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="adbar">
+<a class="ad-left" href="https://ammolite.life/#works"><b>ammolite.life</b><span>👉 想做網站？點這邊免費諮詢</span></a>
+<a class="ad-right" href="https://shopee.tw/product/1629169711/43130705970" target="_blank" rel="noopener">👉 買檀香液態皂500ml NT$580<small>免費送卡斯堤亞慕斯皂150ml（原價NT$280）</small></a>
+</div>
+<main>
+<h1>點歌台</h1>
+<p class="sub">手機版・老人版：不用安裝，打開就能唱</p>
+
+<div class="playerWrap"><div class="ratio"><div id="player"></div></div></div>
+<div class="now" id="nowTitle">先選一首歌，按「播放」就開始</div>
+
+<div class="controls">
+<button class="primary" id="btnPlay">▶ 播放</button>
+<button id="btnPause">⏸ 暫停</button>
+<button class="teal" id="btnNext">⏭ 下一首</button>
+<button id="btnRestart">↺ 重唱</button>
+<button class="purple wide" id="btnFavNow">☆ 收藏這首</button>
+</div>
+
+<div class="card">
+<h2>🔍 找歌</h2>
+<p>打歌名或歌手，按大按鈕去 YouTube 找。找到喜歡的，複製連結回來貼下面，就能在這裡唱。</p>
+<input type="text" id="q" placeholder="例如：江蕙 家後" autocomplete="off">
+<div class="controls">
+<button class="primary" id="btnSearch">去 YouTube 找歌</button>
+<button id="btnVoice">🎤 講歌名</button>
+</div>
+<p class="note" id="voiceNote"></p>
+<input type="text" id="link" placeholder="貼上 YouTube 連結" autocomplete="off">
+<button class="teal wide" id="btnLink" style="width:100%">貼好了，播放這首</button>
+</div>
+
+<div class="card">
+<h2>🎵 熱門老歌，先唱這些</h2>
+<div id="presets"></div>
+</div>
+
+<div class="card">
+<h2>📋 排隊清單</h2>
+<div id="queue"></div>
+</div>
+
+<div class="card">
+<h2>⭐ 我的收藏</h2>
+<div id="favs"></div>
+</div>
+
+<div class="card">
+<h2>🕘 最近唱過</h2>
+<div id="history"></div>
+</div>
+
+<div class="card">
+<h2>🔊 音量・速度</h2>
+<div class="rangeRow"><span>音量</span><input type="range" id="vol" min="0" max="100" value="80"><span id="volVal">80</span></div>
+<div class="rangeRow"><span>速度</span><input type="range" id="rate" min="50" max="150" step="5" value="100"><span id="rateVal">1.0</span></div>
+<p class="note">速度只是快一點、慢一點，不是升降調。手機版目前沒有升降調、消原唱、錄音；要這些功能請用電腦版。</p>
+<a class="bigLink" href="https://lifebc143.github.io/taichung-used-cars/ktv/">💻 電腦版點歌台免費下載</a>
+</div>
+
+<div class="card">
+<h2>📱 放到手機桌面</h2>
+<p><b>安卓手機：</b>Chrome 右上角 ⋮ →「加入主畫面」</p>
+<p><b>iPhone：</b>Safari 下面「分享」→「加入主畫面」</p>
+<p>放好以後，桌面按一下就開，像 App 一樣。</p>
+</div>
+
+<footer>ammolite.life 點歌台手機版<br>免費使用，唱歌開心最重要</footer>
+</main>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+var PRESETS=[
+{videoId:'OxB4rDCy7AY',title:'江蕙－家後（伴奏版）'},
+{videoId:'mOBGmOnVHlE',title:'鄧麗君－月亮代表我的心'},
+{videoId:'H9slr8U7Peo',title:'費玉清－一剪梅（伴奏版）'},
+{videoId:'Yvg3L7RbFHY',title:'蔡琴－恰似你的溫柔'},
+{videoId:'zHW34aGxPco',title:'鳳飛飛－追夢人'},
+{videoId:'rBiE1dNaSqg',title:'葉啟田－愛拚才會贏'},
+{videoId:'P8GiUSfbbtI',title:'洪榮宏－一支小雨傘'},
+{videoId:'YcejVayZLGI',title:'陳一郎－行船人的純情曲'}
+];
+var player=null,ready=false,current=null;
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var queue=load('ktvMobileQueue',[]),favs=load('ktvMobileFavs',[]),history=load('ktvMobileHistory',[]);
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function thumb(id){return 'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'}
+function ga(n){if(window.gtag)gtag('event',n)}
+function renderList(el,list,emptyText){
+ if(!list.length){el.innerHTML='<div class="empty">'+emptyText+'</div>';return}
+ el.innerHTML=list.map(function(s,i){
+  return '<div class="song"><img src="'+thumb(s.videoId)+'" alt=""><div style="flex:1;min-width:0"><div class="songTitle">'+esc(s.title)+'</div><div class="songBtns"><button data-play="'+esc(s.videoId)+'" data-title="'+esc(s.title)+'">▶ 播放</button><button data-queue="'+esc(s.videoId)+'" data-title="'+esc(s.title)+'">＋ 排隊</button></div></div></div>';
+ }).join('');
+}
+function renderAll(){
+ renderList(document.getElementById('presets'),PRESETS,'');
+ renderList(document.getElementById('queue'),queue,'還沒有排隊的歌。選一首按「＋ 排隊」。');
+ renderList(document.getElementById('favs'),favs,'還沒有收藏。唱到喜歡的，按「收藏這首」。');
+ renderList(document.getElementById('history'),history,'還沒有唱過的歌。');
+ save('ktvMobileQueue',queue);save('ktvMobileFavs',favs);save('ktvMobileHistory',history);
+}
+function playSong(song){
+ current=song;
+ document.getElementById('nowTitle').textContent='正在唱：'+song.title;
+ history=[song].concat(history.filter(function(s){return s.videoId!==song.videoId})).slice(0,12);
+ renderAll();ga('ktv_mobile_play');
+ if(player&&ready){player.loadVideoById(song.videoId);player.setVolume(+document.getElementById('vol').value);player.setPlaybackRate(+document.getElementById('rate').value/100);}
+}
+function nextSong(){
+ if(queue.length){var s=queue.shift();renderAll();playSong(s);}
+ else{document.getElementById('nowTitle').textContent='排隊清單是空的，先選一首歌吧';}
+}
+window.onYouTubeIframeAPIReady=function(){
+ player=new YT.Player('player',{videoId:PRESETS[0].videoId,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{
+  onReady:function(){ready=true;player.setVolume(80);},
+  onStateChange:function(e){if(e.data===YT.PlayerState.ENDED)nextSong();}
+ }});
+};
+document.addEventListener('click',function(e){
+ var p=e.target.closest('[data-play]'),q=e.target.closest('[data-queue]');
+ if(p)playSong({videoId:p.dataset.play,title:p.dataset.title});
+ if(q){queue.push({videoId:q.dataset.queue,title:q.dataset.title});renderAll();document.getElementById('nowTitle').textContent='已排隊：'+q.dataset.title;}
+});
+document.getElementById('btnPlay').onclick=function(){if(!current)playSong(PRESETS[0]);else if(player&&ready)player.playVideo();};
+document.getElementById('btnPause').onclick=function(){if(player&&ready)player.pauseVideo();};
+document.getElementById('btnNext').onclick=nextSong;
+document.getElementById('btnRestart').onclick=function(){if(player&&ready){player.seekTo(0,true);player.playVideo();}};
+document.getElementById('btnFavNow').onclick=function(){
+ if(!current){document.getElementById('nowTitle').textContent='先選一首歌，再收藏';return}
+ if(!favs.some(function(s){return s.videoId===current.videoId}))favs.unshift(current);
+ renderAll();this.textContent='★ 已收藏這首';
+};
+document.getElementById('btnSearch').onclick=function(){
+ var q=document.getElementById('q').value.trim();
+ if(!q){document.getElementById('q').focus();return}
+ ga('ktv_mobile_search');
+ window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q+' KTV 伴唱')+'&hl=zh-TW','_blank');
+};
+document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('btnSearch').click();});
+function parseId(text){
+ text=(text||'').trim();
+ var m=text.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
+ if(m)return m[1];
+ if(/^[\w-]{11}$/.test(text))return text;
+ return null;
+}
+document.getElementById('btnLink').onclick=function(){
+ var id=parseId(document.getElementById('link').value);
+ if(!id){alert('看不懂這個連結，請貼 YouTube 影片連結');return}
+ var song={videoId:id,title:'YouTube 歌曲'};
+ playSong(song);
+ fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)+'&format=json')
+  .then(function(r){return r.json()}).then(function(d){
+   if(d&&d.title){song.title=d.title;current=song;document.getElementById('nowTitle').textContent='正在唱：'+d.title;
+    history[0]=song;renderAll();}
+  }).catch(function(){});
+};
+document.getElementById('vol').oninput=function(){document.getElementById('volVal').textContent=this.value;if(player&&ready)player.setVolume(+this.value);};
+document.getElementById('rate').oninput=function(){var r=+this.value/100;document.getElementById('rateVal').textContent=r.toFixed(2).replace(/0$/,'');if(player&&ready)player.setPlaybackRate(r);};
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){document.getElementById('btnVoice').style.display='none';document.getElementById('voiceNote').textContent='這個瀏覽器不能講歌名，請打字找歌。';}
+else{
+ document.getElementById('btnVoice').onclick=function(){
+  var rec=new SR();rec.lang='zh-TW';rec.interimResults=false;
+  document.getElementById('voiceNote').textContent='請講歌名…';
+  rec.onresult=function(e){var t=e.results[0][0].transcript;document.getElementById('q').value=t;document.getElementById('voiceNote').textContent='聽到：'+t;};
+  rec.onerror=function(){document.getElementById('voiceNote').textContent='沒聽清楚，再按一次講歌名。';};
+  rec.start();
+ };
+}
+renderAll();
+</script>
+</body>
+</html>
