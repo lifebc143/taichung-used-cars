@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ammolite.life 同步唱歌房｜各人在家一起唱</title>
+<meta name="description" content="不用安裝，開房間傳連結，朋友各人在家同步同一首歌、視訊看得到人、聽得到人聲，還能錄自己的影像。">
+<meta name="theme-color" content="#111111">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-98E2X3NNL9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-98E2X3NNL9');gtag('event','ktv_room_open');</script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:#0d0d0f;color:#fff;line-height:1.55}
+a{color:#ffd166}
+.topbar{height:6px;background:linear-gradient(90deg,#ff7a18,#ffb703,#2ec4b6,#4361ee,#9b5de5,#f15bb5)}
+.adbar{display:grid;grid-template-columns:1fr 1fr;background:#171717;border-bottom:1px solid #333}
+.adbar a{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:9px 12px;text-decoration:none;font-size:15px;line-height:1.35}
+.ad-left{color:#fff;border-right:1px solid #333}.ad-left b{font-size:17px}.ad-left span{color:#ffd166;font-weight:700}
+.ad-right{color:#ffe082;font-weight:700}.ad-right small{font-size:14px;color:#fff3c4;font-weight:600}
+main{max-width:860px;margin:0 auto;padding:16px 14px 44px}
+h1{font-size:34px;margin:8px 0 2px}.sub{font-size:19px;color:#e8e3d8;margin:0 0 8px}
+.ver{font-size:15px;color:#ffd166;font-weight:800;margin:0 0 12px}
+.playerWrap{position:relative;background:#000;border:1px solid #333;border-radius:18px;overflow:hidden}
+.ratio{position:relative;padding-top:56.25%}.ratio iframe,.ratio #player{position:absolute;inset:0;width:100%;height:100%;border:0}
+#videos{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:8px;z-index:5;max-height:calc(100% - 16px);overflow:auto}
+.vbox{position:relative;width:150px;border:2px solid #ffb703;border-radius:12px;overflow:hidden;background:#222}
+.vbox video{width:100%;height:100px;object-fit:cover;display:block}
+.vbox span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);font-size:13px;font-weight:700;padding:2px 6px;text-align:center}
+.now{font-size:21px;font-weight:800;margin:14px 2px 10px;word-break:break-word}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+button{font-family:inherit;cursor:pointer;border-radius:16px;min-height:64px;padding:14px 12px;font-size:21px;font-weight:800;background:#26262a;color:#fff;border:1px solid #444}
+button:active{transform:scale(.98)}button:disabled{opacity:.45}
+.primary{background:linear-gradient(135deg,#ff7a18,#ffb703);color:#1a1200;border:0}
+.teal{background:#0f766e;border:0}.red{background:#b91c1c;border:0}.wide{grid-column:1/-1}
+.card{background:#17171a;border:1px solid #333;border-radius:18px;padding:16px;margin:16px 0}
+.card h2{font-size:25px;margin:0 0 10px}.card p{font-size:18px;color:#eee;margin:8px 0}
+input[type=text]{width:100%;font-size:24px;padding:16px;border-radius:14px;border:2px solid #555;background:#fff;color:#111;margin:6px 0 12px;text-transform:uppercase}
+input.plain{text-transform:none;font-size:20px}
+.roomCode{font-size:44px;font-weight:900;letter-spacing:6px;color:#ffd166;text-align:center;margin:8px 0}
+.status{font-size:19px;font-weight:800;background:#202024;border:1px solid #444;border-radius:14px;padding:14px;margin:12px 0;word-break:break-word}
+.song{display:flex;gap:12px;align-items:center;background:#202024;border:1px solid #38383f;border-radius:16px;padding:12px;margin:10px 0}
+.song img{width:96px;height:54px;object-fit:cover;border-radius:10px;background:#333}
+.songTitle{font-size:19px;font-weight:800;flex:1}
+.song button{min-height:56px;font-size:19px}
+.note{font-size:17px;color:#ddd}
+.warn{font-size:19px;font-weight:800;background:#3a2a00;border:2px solid #ffb703;border-radius:14px;padding:14px}
+#recPreview{width:100%;border-radius:14px;background:#000;display:none;margin:10px 0}
+footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
+@media(max-width:560px){.adbar a{font-size:13.5px;padding:8px 9px;min-height:60px}.ad-left b{font-size:15px}.ad-right small{font-size:12.5px}h1{font-size:29px}.vbox{width:104px}.vbox video{height:72px}.song img{width:78px;height:44px}}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="adbar">
+<a class="ad-left" href="https://ammolite.life/#works" target="_blank" rel="noopener"><b>ammolite.life</b><span>👉 網站製作・社區廣告・包車，點這邊</span></a>
+<a class="ad-right" href="https://shopee.tw/product/1629169711/43130705970" target="_blank" rel="noopener">👉 買檀香液態皂500ml NT$580<small>免費送卡斯堤亞慕斯皂150ml（原價NT$280）</small></a>
+</div>
+<main>
+<h1>同步唱歌房</h1>
+<p class="sub">各人在家，開房間傳連結，同步同一首歌，看得到人、聽得到聲音</p>
+<p class="ver">版本 v20270102-1300（看到這個就是最新版）</p>
+
+<div class="card" style="border:2px solid #2ec4b6">
+<h2>🏠 開房間／加入房間</h2>
+<div class="controls">
+<button class="primary" id="btnHost">開房間（我是主持人）</button>
+<button class="teal" id="btnCam">📷 開攝影機＋麥克風</button>
+</div>
+<div id="hostBox" style="display:none">
+<p style="text-align:center;font-weight:800">你的房號（傳給朋友）</p>
+<div class="roomCode" id="roomCode">------</div>
+<button class="teal wide" id="btnCopy" style="width:100%">📋 複製邀請連結</button>
+</div>
+<p style="margin-top:16px;font-weight:800">朋友給你房號？打在這裡加入：</p>
+<input type="text" id="joinCode" placeholder="例如 ABC123" maxlength="8" autocomplete="off">
+<button class="primary wide" id="btnJoin" style="width:100%">加入房間</button>
+<div class="status" id="status">還沒進房間。先按「開攝影機＋麥克風」，再開房間或加入。</div>
+<p class="note">建議戴耳機唱，才不會有回音。網路有延遲，兩個人完全同一拍合唱會有落差，建議一人主唱、輪流唱，聽起來最順。</p>
+</div>
+
+<div class="playerWrap">
+<div class="ratio"><div id="player"></div></div>
+<div id="videos"></div>
+</div>
+<div class="now" id="nowTitle">正在唱：江蕙－家後（伴唱版）</div>
+<div class="controls">
+<button class="primary" id="btnPlay">▶ 播放（全房同步）</button>
+<button id="btnPause">⏸ 暫停（全房同步）</button>
+<button id="btnRestart">↺ 重唱</button>
+<button id="btnSyncNow">🔄 同步到我的進度</button>
+</div>
+
+<div class="card" style="border:2px solid #f15bb5">
+<h2>🎥 錄影（錄自己的影像＋聲音）</h2>
+<p>開攝影機後按開始錄影，會錄下你的影像和麥克風聲音，唱完可以預覽、下載影片。</p>
+<p class="warn">音樂怎麼錄進去：YouTube 的音樂不能直接抓。想錄到伴奏，請開喇叭唱，麥克風會同時收到音樂和你的聲音；戴耳機就只會錄到你的聲音。</p>
+<div class="controls">
+<button class="red" id="btnRec">🔴 開始錄影</button>
+<button id="btnRecStop" disabled>⏹ 停止錄影 <span id="recTime">00:00</span></button>
+</div>
+<p class="status" id="recStatus">還沒開始錄影。沒有攝影機也可以錄聲音。</p>
+<video id="recPreview" controls playsinline></video>
+<div class="controls">
+<button class="teal" id="btnRecDownload" style="display:none">⬇ 下載影片</button>
+<button id="btnRecShare" style="display:none">📤 分享影片</button>
+</div>
+</div>
+
+<div class="card">
+<h2>🎵 點歌</h2>
+<div id="songList"></div>
+<p style="font-weight:800;margin-top:16px">貼 YouTube 連結點歌：</p>
+<input type="text" class="plain" id="link" placeholder="貼上 YouTube 連結" autocomplete="off">
+<button class="teal wide" id="btnLink" style="width:100%">貼好了，全房一起唱這首</button>
+<p style="font-weight:800;margin-top:16px">找不到歌？打歌名去 YouTube 找：</p>
+<input type="text" class="plain" id="q" placeholder="例如：江蕙 家後" autocomplete="off">
+<button class="wide" id="btnSearch" style="width:100%">去 YouTube 找歌</button>
+</div>
+
+<footer>ammolite.life 同步唱歌房・伴奏由 YouTube 播放，本站不下載、不託管歌曲</footer>
+</main>
+<script>
+var SONGS=[
+{id:'iOww9kdfnQk',title:'江蕙－家後（伴唱版）'},
+{id:'0Dsr0rW4PLM',title:'鄧麗君－月亮代表我的心（伴唱版）'},
+{id:'H9slr8U7Peo',title:'費玉清－一剪梅（伴唱版）'},
+{id:'Z7I6ACXQPUw',title:'蔡琴－恰似你的溫柔（伴唱版）'},
+{id:'-84lnOdYgDc',title:'鳳飛飛－追夢人（伴唱版）'},
+{id:'HPgup6O5cck',title:'葉啟田－愛拚才會贏（伴唱版）'},
+{id:'CBEZDcrZJhE',title:'洪榮宏－一支小雨傘（伴唱版）'},
+{id:'imdtD3tOohI',title:'陳一郎－紅燈碼頭（伴唱版）'}];
+var $=function(id){return document.getElementById(id)};
+var player=null,playerReady=false,current=SONGS[0];
+var peer=null,myId=null,isHost=false,roomCode=null,localStream=null;
+var dataConns={},mediaCalls={},applyingRemote=false;
+function setStatus(t){$('status').textContent=t}
+function fmt(s){s=Math.max(0,Math.floor(s));return ('0'+Math.floor(s/60)).slice(-2)+':'+('0'+(s%60)).slice(-2)}
+/* YouTube */
+var tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady=function(){
+ player=new YT.Player('player',{videoId:current.id,playerVars:{playsinline:1,rel:0},
+ events:{onReady:function(){playerReady=true},onStateChange:function(e){
+   if(applyingRemote)return;
+   if(e.data===YT.PlayerState.PLAYING||e.data===YT.PlayerState.PAUSED)broadcastSync();
+ }}});
+};
+function loadSong(song,autoplay){
+ current=song;$('nowTitle').textContent='正在唱：'+song.title;
+ if(playerReady&&player.loadVideoById){if(autoplay)player.loadVideoById(song.id);else player.cueVideoById(song.id)}
+}
+function syncState(){
+ return{type:'sync',videoId:current.id,title:current.title,
+  playing:playerReady&&player.getPlayerState&&player.getPlayerState()===1,
+  time:playerReady&&player.getCurrentTime?player.getCurrentTime():0,ts:Date.now()};
+}
+function applySync(m){
+ if(!m||m.type!=='sync')return;
+ applyingRemote=true;
+ var target=m.time+((Date.now()-m.ts)/1000);
+ if(m.videoId!==current.id){loadSong({id:m.videoId,title:m.title||'點播歌曲'},m.playing);
+   setTimeout(function(){try{player.seekTo(target,true);if(m.playing)player.playVideo();else player.pauseVideo()}catch(e){}applyingRemote=false},900);return}
+ if(playerReady){
+   var cur=player.getCurrentTime?player.getCurrentTime():0;
+   if(Math.abs(cur-target)>1.5)player.seekTo(target,true);
+   if(m.playing)player.playVideo();else player.pauseVideo();
+ }
+ setTimeout(function(){applyingRemote=false},600);
+}
+function broadcastSync(){
+ var m=syncState();
+ if(isHost){Object.keys(dataConns).forEach(function(k){try{dataConns[k].send(m)}catch(e){}})}
+ else if(roomCode&&dataConns[hostPeerId()]){try{dataConns[hostPeerId()].send({type:'control',sync:m})}catch(e){}}
+}
+function hostPeerId(){return 'ammolite-ktv-'+roomCode}
+setInterval(function(){if(isHost&&Object.keys(dataConns).length)broadcastSync()},8000);
+/* 點歌清單 */
+SONGS.forEach(function(s){
+ var d=document.createElement('div');d.className='song';
+ d.innerHTML='<img src="https://i.ytimg.com/vi/'+s.id+'/mqdefault.jpg" alt=""><div class="songTitle"></div>';
+ d.querySelector('.songTitle').textContent=s.title;
+ var b=document.createElement('button');b.className='primary';b.textContent='唱這首';
+ b.onclick=function(){loadSong(s,true);setTimeout(broadcastSync,700)};
+ d.appendChild(b);$('songList').appendChild(d);
+});
+function parseYt(u){var m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/);return m?m[1]:null}
+$('btnLink').onclick=function(){var id=parseYt($('link').value);if(!id){alert('這個連結看不懂，請貼 YouTube 連結');return}
+ loadSong({id:id,title:'點播歌曲'},true);setTimeout(broadcastSync,700)};
+$('btnSearch').onclick=function(){var q=$('q').value.trim();if(!q)return;
+ window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q+' KTV 伴唱'),'_blank')};
+$('btnPlay').onclick=function(){if(playerReady)player.playVideo();setTimeout(broadcastSync,400)};
+$('btnPause').onclick=function(){if(playerReady)player.pauseVideo();setTimeout(broadcastSync,400)};
+$('btnRestart').onclick=function(){if(playerReady){player.seekTo(0,true);player.playVideo()}setTimeout(broadcastSync,400)};
+$('btnSyncNow').onclick=broadcastSync;
+/* 攝影機 */
+function addVideo(id,stream,label,muted){
+ removeVideo(id);
+ var box=document.createElement('div');box.className='vbox';box.id='v-'+id;
+ var v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=!!muted;v.srcObject=stream;
+ var s=document.createElement('span');s.textContent=label;
+ box.appendChild(v);box.appendChild(s);$('videos').appendChild(box);
+ v.play&&v.play().catch(function(){});
+}
+function removeVideo(id){var e=$('v-'+id);if(e)e.remove()}
+function ensureStream(){
+ if(localStream)return Promise.resolve(localStream);
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+   setStatus('這個瀏覽器不能開攝影機，先用聽的也可以。');return Promise.resolve(null)}
+ return navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},
+  audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+ .then(function(st){localStream=st;addVideo('me',st,'我',true);return st})
+ .catch(function(){
+   return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+   .then(function(st){localStream=st;setStatus('沒有攝影機或沒允許，先用聲音加入，一樣可以唱。');return st})
+   .catch(function(){setStatus('攝影機和麥克風都沒開，先用聽的也可以。');return null});
+ });
+}
+$('btnCam').onclick=function(){ensureStream().then(function(st){if(st)setStatus('攝影機＋麥克風開好了。現在開房間或加入房間。')})};
+/* PeerJS */
+function makeCode(){var c='ABCDEFGHJKMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+function setupPeer(id){
+ return new Promise(function(res,rej){
+  peer=new Peer(id,{debug:0});
+  peer.on('open',function(pid){myId=pid;res(pid)});
+  peer.on('error',function(e){setStatus('連線出問題：'+e.type+'，請重新整理再試一次。');rej(e)});
+  peer.on('connection',function(conn){bindData(conn)});
+  peer.on('call',function(call){
+    ensureStream().then(function(st){call.answer(st||undefined);bindCall(call)});
+  });
+ });
+}
+function bindData(conn){
+ dataConns[conn.peer]=conn;
+ conn.on('open',function(){
+   setStatus(isHost?'朋友進來了！現在 '+Object.keys(dataConns).length+' 位朋友在房間。':'已加入房間，畫面會跟主持人同步。');
+   if(isHost){conn.send(syncState());sendRoster()}
+   callPeer(conn.peer);
+ });
+ conn.on('data',function(m){
+   if(!m)return;
+   if(m.type==='sync')applySync(m);
+   else if(m.type==='control'&&isHost){applySync(m.sync);
+     Object.keys(dataConns).forEach(function(k){if(k!==conn.peer){try{dataConns[k].send(m.sync)}catch(e){}}})}
+   else if(m.type==='roster'&&!isHost){(m.peers||[]).forEach(function(pid){if(pid!==myId)callPeer(pid)})}
+ });
+ conn.on('close',function(){delete dataConns[conn.peer];removeVideo(conn.peer);
+   if(isHost)sendRoster()});
+}
+function sendRoster(){
+ var peers=[myId].concat(Object.keys(dataConns));
+ Object.keys(dataConns).forEach(function(k){try{dataConns[k].send({type:'roster',peers:peers})}catch(e){}});
+}
+function callPeer(pid){
+ if(!peer||!localStream||mediaCalls[pid]||pid===myId)return;
+ var call=peer.call(pid,localStream);if(call)bindCall(call);
+}
+function bindCall(call){
+ mediaCalls[call.peer]=call;
+ call.on('stream',function(st){addVideo(call.peer,st,'朋友',false)});
+ call.on('close',function(){delete mediaCalls[call.peer];removeVideo(call.peer)});
+ call.on('error',function(){delete mediaCalls[call.peer]});
+}
+$('btnHost').onclick=function(){
+ ensureStream().then(function(){
+  roomCode=makeCode();isHost=true;
+  return setupPeer(hostPeerId());
+ }).then(function(){
+  $('hostBox').style.display='block';$('roomCode').textContent=roomCode;
+  setStatus('房間開好了！按「複製邀請連結」傳給朋友，朋友點開就能進來。');
+ }).catch(function(){});
+};
+$('btnCopy').onclick=function(){
+ var url=location.origin+location.pathname+'?room='+roomCode;
+ if(navigator.share){navigator.share({title:'ammolite.life 同步唱歌房',text:'來我家唱歌房，房號 '+roomCode,url:url}).catch(function(){})}
+ else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){setStatus('邀請連結複製好了，貼給朋友就可以。')})}
+ else prompt('複製這個連結傳給朋友：',url);
+};
+function joinRoom(code){
+ code=String(code||'').trim().toUpperCase();if(!code){alert('請先打房號');return}
+ roomCode=code;isHost=false;
+ ensureStream().then(function(){return setupPeer(undefined)}).then(function(){
+  setStatus('正在加入房間 '+code+' …');
+  bindData(peer.connect(hostPeerId(),{reliable:true}));
+ }).catch(function(){});
+}
+$('btnJoin').onclick=function(){joinRoom($('joinCode').value)};
+var urlRoom=new URLSearchParams(location.search).get('room');
+if(urlRoom){$('joinCode').value=urlRoom.toUpperCase();setStatus('朋友邀請你進唱歌房（房號 '+urlRoom.toUpperCase()+'）。先按「開攝影機＋麥克風」，再按「加入房間」。')}
+/* 錄影 */
+var recState='idle',recorder=null,recChunks=[],recTimer=null,recStart=0,recBlob=null,recExt='webm';
+function pickMime(){
+ var list=['video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','audio/mp4','audio/webm'];
+ for(var i=0;i<list.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported(list[i]))return list[i]}
+ return '';
+}
+$('btnRec').onclick=function(){
+ if(recState!=='idle')return;
+ ensureStream().then(function(st){
+  if(!st){$('recStatus').textContent='沒有攝影機也沒有麥克風，不能錄。請允許麥克風後再試。';return}
+  if(!window.MediaRecorder){$('recStatus').textContent='這個瀏覽器不能錄影，請用 Chrome。';return}
+  recState='recording';recChunks=[];
+  var mime=pickMime();recExt=mime.indexOf('mp4')>=0?'mp4':'webm';
+  try{recorder=new MediaRecorder(st,mime?{mimeType:mime}:undefined)}
+  catch(e){recorder=new MediaRecorder(st)}
+  recorder.ondataavailable=function(e){if(e.data&&e.data.size)recChunks.push(e.data)};
+  recorder.onstop=finishRec;
+  recorder.onerror=function(){if(recState==='recording')stopRec()};
+  recorder.start(500);
+  recStart=Date.now();
+  $('btnRec').disabled=true;$('btnRecStop').disabled=false;
+  $('recPreview').style.display='none';$('btnRecDownload').style.display='none';$('btnRecShare').style.display='none';
+  $('recStatus').textContent='錄影中…開喇叭唱，音樂和人聲會一起錄進去。';
+  recTimer=setInterval(function(){$('recTime').textContent=fmt((Date.now()-recStart)/1000)},250);
+ });
+};
+function stopRec(){
+ if(recState!=='recording')return;
+ recState='stopping';
+ if(recTimer){clearInterval(recTimer);recTimer=null}
+ $('btnRecStop').disabled=true;
+ try{recorder.stop()}catch(e){finishRec()}
+ setTimeout(function(){if(recState==='stopping')finishRec()},3000);
+}
+$('btnRecStop').onclick=stopRec;
+function finishRec(){
+ if(recState==='idle')return;
+ recState='idle';
+ if(recTimer){clearInterval(recTimer);recTimer=null}
+ $('btnRec').disabled=false;$('btnRecStop').disabled=true;
+ var type=(recorder&&recorder.mimeType)||(recExt==='mp4'?'video/mp4':'video/webm');
+ recBlob=new Blob(recChunks,{type:type});recChunks=[];
+ if(!recBlob.size){$('recStatus').textContent='這次沒有錄到東西，請再錄一次。';return}
+ var url=URL.createObjectURL(recBlob);
+ var pv=$('recPreview');pv.src=url;pv.style.display='block';
+ $('btnRecDownload').style.display='block';$('btnRecShare').style.display='block';
+ $('recStatus').textContent='錄好了！按播放可以馬上看，按「下載影片」存到手機／電腦。';
+}
+function recName(){var d=new Date();function p(n){return ('0'+n).slice(-2)}
+ return 'ammolite.life-ktv-room-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.'+recExt}
+$('btnRecDownload').onclick=function(){
+ if(!recBlob)return;
+ var a=document.createElement('a');a.href=URL.createObjectURL(recBlob);a.download=recName();
+ document.body.appendChild(a);a.click();a.remove();
+};
+$('btnRecShare').onclick=function(){
+ if(!recBlob)return;
+ var f=new File([recBlob],recName(),{type:recBlob.type});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'我的唱歌影片'}).catch(function(){})}
+ else{$('recStatus').textContent='這個瀏覽器不能直接分享，請按「下載影片」存起來再傳。'}
+};
+</script>
+</body>
+</html>
