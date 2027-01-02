@@ -404,9 +404,18 @@ $('btnRecDownload').onclick=function(){
 };
 $('btnRecShare').onclick=function(){
  if(!recBlob)return;
- var f=new File([recBlob],recName(),{type:recBlob.type});
- if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'我的唱歌影片'}).catch(function(){})}
- else{$('recStatus').textContent='這個瀏覽器不能直接分享，請按「下載影片」存起來再傳。'}
+ var cleanType=(recBlob.type||'video/webm').split(';')[0];
+ var f=new File([recBlob],recName(),{type:cleanType});
+ function fallback(msg){$('recStatus').textContent=msg;$('btnRecDownload').click()}
+ if(!navigator.share){fallback('這個瀏覽器不能直接分享，已幫你下載影片，存好再傳給別人。');return}
+ if(navigator.canShare&&!navigator.canShare({files:[f]})){fallback('這個影片格式不能直接分享，已幫你下載影片，存好再傳給別人。');return}
+ $('recStatus').textContent='正在打開分享…';
+ navigator.share({files:[f],title:'我的唱歌影片'}).then(function(){
+  $('recStatus').textContent='分享好了！';
+ }).catch(function(e){
+  if(e&&e.name==='AbortError'){$('recStatus').textContent='你取消分享了，影片還在，可以再按分享或下載。';return}
+  fallback('直接分享失敗，已幫你下載影片，存好再傳給別人。');
+ });
 };
 </script>
 </body>
