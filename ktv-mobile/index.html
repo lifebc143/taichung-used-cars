@@ -62,7 +62,7 @@ footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
 <main>
 <h1>點歌台</h1>
 <p class="sub">手機版・老人版：不用安裝，打開就能唱</p>
-<p style="font-size:15px;color:#ffd166;font-weight:800;margin:0 0 10px">版本 v20270102-0920（看到這個就是最新版）</p>
+<p style="font-size:15px;color:#ffd166;font-weight:800;margin:0 0 10px">版本 v20270102-1918（看到這個就是最新版）</p>
 
 <div class="playerWrap"><div class="ratio"><div id="player"></div></div></div>
 <div class="now" id="nowTitle">正在唱：江蕙－家後（伴唱版）</div>
@@ -94,6 +94,7 @@ footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
 <button class="primary" id="btnRec">🔴 開始錄音</button>
 <button id="btnRecStop" disabled>⏹ 停止錄音</button>
 </div>
+<div id="recMeterWrap" style="display:none;background:#222;border-radius:12px;padding:12px;margin:10px 0"><div style="font-weight:800;margin-bottom:8px">🎚 收到聲音大小（唱歌時綠條要跳動）</div><div style="height:26px;background:#444;border-radius:13px;overflow:hidden"><div id="recMeter" style="height:100%;width:0%;background:#2ecc71;transition:width .1s"></div></div><p class="note" id="recMeterNote">綠條不動＝沒收到聲音，請開喇叭、不要戴耳機、手機不要蓋住麥克風。</p></div>
 <p class="recStatus" id="recStatus">還沒開始錄音。第一次會問要不要用麥克風，請按允許。</p>
 <audio id="recAudio" controls style="display:none"></audio>
 <button class="teal wide" id="recDownload" style="display:none;width:100%">⬇ 下載錄音（存到手機）</button>
@@ -156,7 +157,7 @@ footer{font-size:16px;color:#bbb;text-align:center;margin-top:24px}
 <p>放好以後，桌面按一下就開，像 App 一樣。</p>
 </div>
 
-<footer>ammolite.life 點歌台手機版 v20270102-0920<br>免費使用，唱歌開心最重要</footer>
+<footer>ammolite.life 點歌台手機版 v20270102-1918<br>免費使用，唱歌開心最重要</footer>
 </main>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
@@ -303,8 +304,28 @@ document.getElementById('btnRec').onclick=async function(){
   recMsg(e&&e.name==='NotAllowedError'?'麥克風被拒絕了。請在瀏覽器網站設定允許麥克風，再按一次開始錄音。':'麥克風打不開（'+(e&&e.name||e)+'），請確認手機有麥克風權限再試。');
   return;
  }
- var mime=['audio/mp4','audio/webm;codecs=opus','audio/webm',''].find(function(x){return !x||MediaRecorder.isTypeSupported(x);});
- recorder=new MediaRecorder(recStream,mime?{mimeType:mime}:undefined);
+ // 音量放大＋即時音量表：手機麥克風收喇叭音樂常太小聲，放大 2.5 倍錄進去
+ var recDestStream=recStream,recAudioCtx=null,recAnalyser=null,recMeterTimer=null,recPeak=0;
+ try{
+  recAudioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  var src=recAudioCtx.createMediaStreamSource(recStream);
+  var gain=recAudioCtx.createGain();gain.gain.value=2.5;
+  recAnalyser=recAudioCtx.createAnalyser();recAnalyser.fftSize=512;
+  var dest=recAudioCtx.createMediaStreamDestination();
+  src.connect(gain);gain.connect(recAnalyser);gain.connect(dest);
+  recDestStream=dest.stream;
+  document.getElementById('recMeterWrap').style.display='block';
+  var buf=new Uint8Array(recAnalyser.fftSize);
+  recMeterTimer=setInterval(function(){
+   recAnalyser.getByteTimeDomainData(buf);
+   var peak=0;for(var i=0;i<buf.length;i++){var v=Math.abs(buf[i]-128)/128;if(v>peak)peak=v;}
+   if(peak>recPeak)recPeak=peak;
+   document.getElementById('recMeter').style.width=Math.min(100,Math.round(peak*220))+'%';
+  },100);
+ }catch(e){}
+ window._recCleanup=function(){if(recMeterTimer)clearInterval(recMeterTimer);if(recAudioCtx)recAudioCtx.close().catch(function(){});return recPeak;};
+ var mime=['audio/webm;codecs=opus','audio/webm','audio/mp4',''].find(function(x){return !x||MediaRecorder.isTypeSupported(x);});
+ recorder=new MediaRecorder(recDestStream,mime?{mimeType:mime,audioBitsPerSecond:128000}:undefined);
  recChunks=[];
  recorder.addEventListener('dataavailable',function(e){if(e.data.size)recChunks.push(e.data);});
  recorder.addEventListener('stop',function(){
@@ -322,7 +343,8 @@ document.getElementById('btnRec').onclick=async function(){
   document.getElementById('recDownload').style.display='block';
   document.getElementById('btnRec').disabled=false;
   document.getElementById('btnRecStop').disabled=true;
-  recMsg('錄好了！下面可以試聽，按下載錄音存到手機。跳出分享畫面時，請選「檔案」或「儲存到檔案」。');
+  var peak=window._recCleanup?window._recCleanup():1;
+  recMsg(peak<0.02?'⚠️ 這段幾乎沒收到聲音（綠條沒跳）。請不要戴耳機、開大喇叭、手機麥克風不要被手蓋住，再錄一次。錄音在下面可試聽。':'錄好了！有收到聲音，下面可以試聽，按下載錄音存到手機。跳出分享畫面時，請選「檔案」或「儲存到檔案」。');
   ga('ktv_mobile_record_stop');
   recorder=null;
  });
